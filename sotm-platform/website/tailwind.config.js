@@ -3,28 +3,18 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // Colours and fonts from the ASO designer guide 2027
       colors: {
-        ink: {
-          DEFAULT: '#171226',
-          soft: '#221A38',
-          mute: '#4A415F',
-        },
-        // Cool studio white, matched to the backdrop of the ministry portraits
-        parchment: '#F1F4F7',
-        steel: '#C3CED6',
-        gold: {
-          DEFAULT: '#C99938',
-          bright: '#E4B14A',
-          deep: '#9C7422',
-        },
-        plum: {
-          DEFAULT: '#7B3A6E',
-          deep: '#5C2A52',
-        },
+        navy: { DEFAULT: '#0A1430', mute: '#4B5470' },
+        sun: '#FFC93C', // Yellow
+        sharp: '#2A35FF', // Sharp blue
+        page: '#F6F6F3',
       },
       fontFamily: {
-        display: ['"Mona Sans Variable"', 'system-ui', 'sans-serif'],
-        serif: ['"Source Serif 4 Variable"', 'Georgia', 'serif'],
+        sans: ['"Figtree Variable"', 'system-ui', 'sans-serif'],
+        bebas: ['"Bebas Neue"', 'Impact', 'sans-serif'],
+        news: ['"Newsreader Variable"', 'Georgia', 'serif'],
+        stretch: ['"Anybody Variable"', 'Impact', 'sans-serif'],
       },
       maxWidth: {
         site: '76rem',
