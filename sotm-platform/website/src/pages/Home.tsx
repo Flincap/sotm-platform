@@ -1,277 +1,185 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Seo from '../components/Seo'
-import BookCover from '../components/BookCover'
-import MessageCard from '../components/MessageCard'
-import NextBroadcast from '../components/NextBroadcast'
+import BookRiver from '../components/BookRiver'
+import Drift from '../components/Drift'
+import Leverage from '../components/Leverage'
+import Lit from '../components/Lit'
+import MorningDew from '../components/MorningDew'
+import Nations from '../components/Nations'
 import Photo from '../components/Photo'
+import Seo from '../components/Seo'
+import Stage from '../components/Stage'
 import TeachingSeriesList from '../components/TeachingSeriesList'
-import VideoPlayer from '../components/VideoPlayer'
-import { fetchFeatured, fetchMessages, type ApiMessage } from '../lib/api'
-import { BOOKS, LINKS, MORNING_DEW, SITE_DESCRIPTION, VISION, VISION_REF, upcomingEvents } from '../data'
-
-const external = { target: '_blank', rel: 'noopener noreferrer' }
+import { fetchFeatured, fetchMessages, formatDate, type ApiMessage } from '../lib/api'
+import { BOOKS, SITE_DESCRIPTION, VISION, VISION_REF, upcomingEvents } from '../data'
 
 export default function Home() {
   const events = upcomingEvents().slice(0, 3)
-  const shelf = BOOKS.slice(0, 6)
 
-  // Featured messages from the sermon library, or the latest uploads if none
-  // are marked as featured. If the library is offline the section stays hidden.
+  // Featured messages first, then the newest. If the library is offline the
+  // moving titles stay hidden.
   const [latest, setLatest] = useState<ApiMessage[]>([])
+  const [total, setTotal] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
-    fetchFeatured(controller.signal)
-      .then((featured) => {
-        if (featured.length > 0) {
-          setLatest(featured.slice(0, 3))
-          return null
-        }
-        return fetchMessages(1, {}, { field: 'date', order: 'desc' }, controller.signal)
-      })
-      .then((page) => {
-        if (page) setLatest(page.data.slice(0, 3))
-      })
-      .catch(() => undefined)
+    void Promise.allSettled([
+      fetchFeatured(controller.signal),
+      fetchMessages(1, {}, { field: 'date', order: 'desc' }, controller.signal),
+    ]).then(([featured, page]) => {
+      if (controller.signal.aborted) return
+      const all = [
+        ...(featured.status === 'fulfilled' ? featured.value : []),
+        ...(page.status === 'fulfilled' ? page.value.data : []),
+      ]
+      setLatest(all.filter((m, i) => all.findIndex((x) => x.id === m.id) === i).slice(0, 12))
+      if (page.status === 'fulfilled') setTotal(page.value.totalMessages)
+    })
     return () => controller.abort()
   }, [])
+
+  const half = Math.ceil(latest.length / 2)
+  const rows = latest.length > 3 ? [latest.slice(0, half), latest.slice(half)] : latest.length ? [latest] : []
 
   return (
     <>
       <Seo title="Teaching New Creation Realities" description={SITE_DESCRIPTION} />
 
-      {/* Hero */}
-      <section className="hero-steel relative overflow-hidden text-ink">
-        <picture>
-          <source
-            media="(min-width: 1024px)"
-            srcSet="/images/photos/hero-wide-1400.webp 1400w, /images/photos/hero-wide-2400.webp 2400w"
-            sizes="100vw"
-          />
-          <img
-            src="/images/photos/segun-and-funke-obadje-800.webp"
-            srcSet="/images/photos/segun-and-funke-obadje-800.webp 800w, /images/photos/segun-and-funke-obadje-1600.webp 1600w"
-            sizes="100vw"
-            alt="Apostle Segun Obadje and Pastor Funke Obadje"
-            width={800}
-            height={1000}
-            {...({ fetchpriority: 'high' } as Record<string, string>)}
-            className="aspect-[1/1.02] w-full object-cover object-[50%_16%] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:object-[100%_10%]"
-          />
-        </picture>
-        <div className="hero-frame container-site relative flex flex-col justify-center py-10 sm:py-14 lg:py-12">
-          <div className="lg:w-[47%]">
-            <p className="font-display text-lg font-semibold">
-              Apostle Segun and Pastor Funke Obadje
-              <span className="blade" aria-hidden="true" />
-            </p>
-            <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.02] sm:text-6xl lg:text-[clamp(2.9rem,4.7vw,4.9rem)]">
-              Teaching New Creation realities with simplicity and clarity.
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed sm:text-xl">
-              For over two decades we have preached the glorious Gospel of Christ across Nigeria and the nations.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#morning-dew" className="btn-ink">
-                Join Morning Dew
-              </a>
-              <Link to="/messages" className="btn-outline">
-                Listen to messages
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Stage
+        home
+        title="New Creation"
+        phoneLines={['New', 'Creation']}
+        tone="steel"
+        cutout={{ name: 'segun-and-funke-obadje', alt: 'Apostle Segun Obadje and Pastor Funke Obadje', at: '64%' }}
+        lede="Realities, taught with simplicity and clarity by Apostle Segun and Pastor Funke Obadje."
+      >
+        <Link to="/messages" className="btn-ink">
+          Listen to messages
+        </Link>
+        <a href="#morning-dew" className="link">
+          Join Morning Dew
+        </a>
+      </Stage>
 
-      {/* Meet Apostle Segun */}
-      <section className="bg-white">
-        <div className="grid lg:grid-cols-2">
-          <Photo
-            name="portrait-wide"
-            alt="Apostle Segun Obadje smiling"
-            className="aspect-[5/4] h-full w-full object-cover object-[80%_40%]"
-          />
-          <div className="flex flex-col justify-center px-5 py-14 sm:px-8 lg:max-w-[40rem] lg:py-20 lg:pl-16">
-            <h2 className="text-3xl font-extrabold leading-tight sm:text-[2.75rem]">
-              Apostle Segun Obadje
-            </h2>
-            <p className="mt-6 text-lg leading-relaxed text-ink/80">
-              He is the President of SOTM and the Set-Man of God&rsquo;s Love Tabernacle (GLT) Church
-              Worldwide. Through his ministry God has established churches in Nigeria, Ghana, the United Kingdom, the
-              United States and Canada.
-            </p>
-            <p className="mt-4 text-lg leading-relaxed text-ink/80">
-              He is a builder by profession with a Ph.D. in Building Structures, and he left his lecturing work at
-              Obafemi Awolowo University to answer God&rsquo;s call into full-time ministry.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/about" className="btn-ink">
-                Read more about them
-              </Link>
-              <a href={LINKS.glt} {...external} className="btn-outline">
-                Visit GLT Church
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <MorningDew />
 
-      {/* Morning Dew */}
-      <section id="morning-dew" className="scroll-mt-16 bg-ink text-parchment">
-        <div className="container-site grid gap-10 py-20 lg:grid-cols-[1fr_1.35fr] lg:items-center lg:gap-16 lg:py-24">
-          <div>
-            <h2 className="text-5xl font-extrabold sm:text-6xl">Morning Dew</h2>
-            <span className="blade !mt-5 !w-24" aria-hidden="true" />
-            <p className="mt-6 text-xl leading-relaxed text-parchment/85">
-              &ldquo;Rain is seasonal, but the dew of the morning is constant.&rdquo; Pray live
-              with Apostle Segun Obadje every weekday morning.
-            </p>
-            <p className="mt-6 font-display text-lg font-semibold">{MORNING_DEW.scheduleLabel}</p>
-            <NextBroadcast className="mt-2 text-parchment/75" />
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href={LINKS.morningDewYouTube} {...external} className="btn-gold">
-                Watch on YouTube
-              </a>
-              <a href={LINKS.morningDewMixlr} {...external} className="btn-outline-light">
-                Listen on Mixlr
-              </a>
-            </div>
-          </div>
-          <VideoPlayer
-            playlistId={MORNING_DEW.playlistId}
-            title="Morning Dew with Apostle Segun Obadje"
-            label="Play the latest Morning Dew"
-            photo="preaching-open-hand"
-          />
+      {/* Messages: the real titles from the library, moving past */}
+      <section className="overflow-hidden bg-white pt-20 lg:pt-28">
+        <div className="gutter flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <h2 className="h-big opens origin-left whitespace-nowrap">Messages</h2>
+          <Link to="/messages" className="btn-plum">
+            {total > 0 ? `Hear all ${total.toLocaleString('en-GB')}` : 'Hear them all'}
+          </Link>
         </div>
-      </section>
-
-      {/* Books */}
-      <section className="bg-parchment">
-        <div className="container-site py-20 lg:py-24">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <h2 className="text-4xl font-extrabold sm:text-5xl">Books</h2>
-              <p className="mt-3 max-w-xl text-lg text-ink/80">
-                {BOOKS.length} titles by Apostle Segun and Pastor Funke Obadje, in print and as e-books.
-              </p>
-            </div>
-            <Link to="/books" className="btn-outline">
-              See all {BOOKS.length} books
-            </Link>
-          </div>
-          <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-6">
-            {shelf.map((book) => (
-              <li key={book.title} className="flex flex-col">
-                <a href={book.formats[0].url} {...external} className="group flex flex-1 flex-col">
-                  <BookCover book={book} className="h-64 sm:h-72 lg:h-60" />
-                  <h3 className="mt-5 text-lg font-bold leading-snug group-hover:text-plum">{book.title}</h3>
-                  <span className="mt-auto pt-3 font-display font-semibold text-plum underline underline-offset-4">
-                    Buy this book
-                  </span>
-                </a>
-              </li>
+        {rows.length > 0 && (
+          <div className="mt-10 pb-14 lg:mt-14 lg:pb-20">
+            {rows.map((row, r) => (
+              <Drift key={r} label="Latest messages" speed={r ? -48 : 48} className="py-3">
+                {(copy) =>
+                  row.map((m) => (
+                    <li key={m.id} className="mr-10 shrink-0 sm:mr-16">
+                      <Link
+                        to={`/messages/${m.id}`}
+                        state={{ message: m }}
+                        tabIndex={copy ? -1 : undefined}
+                        className="title-drift block whitespace-nowrap font-extrabold"
+                      >
+                        {m.title}
+                        <span className="mt-1 block text-base font-semibold tracking-normal text-ink-mute">
+                          {formatDate(m.date)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))
+                }
+              </Drift>
             ))}
-          </ul>
-        </div>
+          </div>
+        )}
+        <TeachingSeriesList />
       </section>
 
-      {/* The Leverage */}
-      <section className="bg-steel">
-        <div className="grid lg:grid-cols-2">
-          <div className="order-2 flex flex-col justify-center px-5 py-14 sm:px-8 lg:order-1 lg:ml-auto lg:max-w-[38rem] lg:py-20 lg:pr-16">
-            <h2 className="text-4xl font-extrabold leading-tight sm:text-5xl">
-              The Leverage daily devotional
-            </h2>
-            <p className="mt-6 text-lg leading-relaxed">
-              A Bible passage, a short teaching and a confession to speak over your day. Over 650,000 copies have been
-              given out free, and you can get it daily on your phone.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href={LINKS.leverageWhatsApp} {...external} className="btn-ink">
-                Get it on WhatsApp
-              </a>
-              <a href={LINKS.leverageTelegram} {...external} className="btn-outline">
-                Get it on Telegram
-              </a>
-            </div>
-          </div>
-          <Photo
-            name="writing"
-            alt="Apostle Segun Obadje writing at his desk"
-            className="order-1 aspect-[4/3] h-full w-full object-cover object-[50%_70%] lg:order-2 lg:aspect-[5/4]"
-          />
+      <section className="overflow-hidden bg-parchment pt-20 lg:pt-28">
+        <div className="gutter flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <h2 className="h-big opens origin-left whitespace-nowrap">Books</h2>
+          <Link to="/books" className="btn-ink">
+            See all {BOOKS.length}
+          </Link>
         </div>
+        <BookRiver />
       </section>
 
-      {/* Messages */}
-      <section className="bg-white">
-        <div className="container-site py-20 lg:py-24">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 className="text-4xl font-extrabold sm:text-5xl">Messages</h2>
-            <Link to="/messages" className="btn-outline">
-              See all messages
-            </Link>
+      <Leverage />
+
+      {/* The nations */}
+      <section className="relative isolate overflow-hidden bg-ink text-white">
+        <div className="gutter grid items-center gap-8 py-16 lg:min-h-[100svh] lg:grid-cols-[1fr_1.05fr] lg:py-10">
+          <div className="relative z-10">
+            <h2 className="sr-only">Our vision</h2>
+            <Lit className="h-mid !text-[clamp(1.75rem,3.1vw,3rem)] !leading-[1.12] !tracking-[-0.03em]">{VISION}</Lit>
+            <p className="mt-6 text-white/80">{VISION_REF}</p>
           </div>
-          {latest.length > 0 && (
-            <ul className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {latest.map((m) => (
-                <li key={m.id}>
-                  <MessageCard message={m} />
-                </li>
-              ))}
-            </ul>
-          )}
-          <TeachingSeriesList />
+          <Nations className="lg:-ml-[4%] lg:w-[108%]" />
         </div>
       </section>
 
       {/* Meetings show only when a confirmed date is in data.ts */}
       {events.length > 0 && (
-        <section className="bg-parchment">
-          <div className="container-site py-20">
-            <h2 className="text-4xl font-extrabold">Upcoming meetings</h2>
-            <ul className="mt-8 divide-y divide-ink/15 border-y border-ink/15">
-              {events.map((event) => (
-                <li key={`${event.title}-${event.isoDate}`} className="grid gap-1 py-6 md:grid-cols-[14rem_1fr] md:gap-8">
-                  <p className="font-display text-lg font-semibold text-plum">{event.dateLabel}</p>
-                  <div>
-                    <h3 className="text-2xl font-bold">{event.title}</h3>
-                    <p className="mt-1 text-ink/75">
-                      {event.venue}, {event.city}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <Link to="/events" className="btn-outline mt-8">
-              See all events
-            </Link>
-          </div>
+        <section className="gutter bg-white py-20">
+          <h2 className="h-big opens origin-left">Meetings</h2>
+          <ul className="mt-10 space-y-8">
+            {events.map((event) => (
+              <li key={`${event.title}-${event.isoDate}`}>
+                <p className="text-lg font-bold text-plum">{event.dateLabel}</p>
+                <h3 className="h-mid mt-1">{event.title}</h3>
+                <p className="mt-2 text-lg">
+                  {event.venue}, {event.city}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <Link to="/events" className="btn-ink mt-10">
+            See all events
+          </Link>
         </section>
       )}
 
-      {/* Vision and partnership */}
-      <section className="bg-plum-deep text-parchment">
-        <div className="container-site grid gap-12 py-20 lg:grid-cols-[1.25fr_1fr] lg:gap-20 lg:py-24">
-          <div>
-            <h2 className="text-3xl font-extrabold">Our vision</h2>
-            <p className="mt-4 text-xl leading-relaxed sm:text-2xl">{VISION}</p>
-            <p className="mt-4 text-parchment/75">{VISION_REF}</p>
-          </div>
-          <div className="lg:border-l lg:border-parchment/20 lg:pl-12">
-            <h2 className="text-3xl font-extrabold">Partner with us</h2>
-            <p className="mt-4 text-lg leading-relaxed text-parchment/85">
-              Partners pray, give and help put teaching into hands and homes across the nations.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/partner" className="btn-gold">
-                Become a partner
-              </Link>
-              <Link to="/give" className="btn-outline-light">
-                Give
-              </Link>
-            </div>
+      {/* Meet them */}
+      <section className="relative isolate overflow-hidden bg-steel text-ink">
+        <div className="lg:absolute lg:inset-0 lg:-z-10">
+          <Photo
+            name="portrait-wide"
+            alt="Apostle Segun Obadje smiling"
+            sizes="100vw"
+            className="aspect-[5/4] h-full w-full object-cover object-[70%_18%]"
+          />
+        </div>
+        <div className="gutter flex flex-col items-start justify-center py-14 lg:min-h-[100svh] lg:w-[50%]">
+          <h2 className="h-big opens origin-left !text-[clamp(2.6rem,6vw,6.5rem)]">Apostle Segun Obadje</h2>
+          <p className="lede mt-6 max-w-md font-semibold">
+            President of SOTM and Set-Man of God&rsquo;s Love Tabernacle (GLT) Church Worldwide.
+          </p>
+          <Link to="/about" className="btn-ink mt-8">
+            Read their story
+          </Link>
+        </div>
+      </section>
+
+      <section className="relative isolate overflow-hidden bg-plum text-white">
+        <div className="absolute inset-0 -z-10 [--ray:0.13]" aria-hidden="true">
+          <div className="stage-rays" />
+        </div>
+        <div className="gutter flex flex-col items-start py-24 lg:py-36">
+          <h2 className="h-big opens origin-left text-gold-bright !text-[clamp(3rem,11vw,12rem)]">Partner with us</h2>
+          <p className="lede mt-6 max-w-lg font-semibold">
+            Pray, give and help put teaching into hands and homes across the nations.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link to="/partner" className="btn-gold">
+              Become a partner
+            </Link>
+            <Link to="/give" className="link">
+              Give
+            </Link>
           </div>
         </div>
       </section>
