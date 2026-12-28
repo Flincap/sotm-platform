@@ -128,7 +128,7 @@ export type PhotoName =
 
 export const SOCIALS: { name: 'Instagram' | 'X' | 'YouTube' | 'Telegram'; url: string }[] = [
   { name: 'Instagram', url: 'https://www.instagram.com/segunobadje/' },
-  { name: 'X', url: '' },
+  { name: 'X', url: 'https://x.com/Segunobadje_' },
   { name: 'YouTube', url: LINKS.youtube },
   { name: 'Telegram', url: LINKS.leverageTelegram },
 ]
