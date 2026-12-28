@@ -275,11 +275,10 @@ export function CreateMessageForm() {
         JSON.stringify(Boolean(data.specialMeeting)),
       );
 
-      if (data.isSeries && data.seriesTitle) {
-        const seriesTitle =
-          showNewSeriesInput && data.newSeriesTitle
-            ? data.newSeriesTitle
-            : data.seriesTitle;
+      const seriesTitle = showNewSeriesInput
+        ? data.newSeriesTitle
+        : data.seriesTitle;
+      if (data.isSeries && seriesTitle) {
         formData.append("seriesTitle", seriesTitle);
       }
 

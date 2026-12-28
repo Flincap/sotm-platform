@@ -341,11 +341,10 @@ export function EditMessageForm({ messageId }: { messageId: string }) {
         JSON.stringify(Boolean(data.specialMeeting)),
       );
 
-      if (data.isSeries && data.seriesTitle) {
-        const seriesTitle =
-          showNewSeriesInput && data.newSeriesTitle
-            ? data.newSeriesTitle
-            : data.seriesTitle;
+      const seriesTitle = showNewSeriesInput
+        ? data.newSeriesTitle
+        : data.seriesTitle;
+      if (data.isSeries && seriesTitle) {
         formData.append("seriesTitle", seriesTitle);
       }
 
@@ -717,6 +716,11 @@ export function EditMessageForm({ messageId }: { messageId: string }) {
                           : false,
                       })}
                     />
+                    {errors.newSeriesTitle && (
+                      <p className="text-xs text-destructive italic">
+                        {errors.newSeriesTitle.message}
+                      </p>
+                    )}
                   </div>
                 )}
 
