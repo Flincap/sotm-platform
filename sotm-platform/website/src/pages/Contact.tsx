@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import Marked from '../components/Mark'
 import Seo from '../components/Seo'
 import Stage from '../components/Stage'
 import { CONTACT_EMAIL, FORM_ENDPOINT, PRAYER_LINE_EMAIL, PRAYER_LINE_PHONE } from '../data'
@@ -30,7 +31,7 @@ export default function Contact() {
   }
 
   const mailto = (subject: string) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
-  const inputClass = 'mt-2 w-full border-0 border-b-2 border-ink bg-transparent py-3 text-lg'
+  const inputClass = 'mt-2 w-full border-0 border-b-2 border-navy bg-transparent py-3 text-lg'
 
   return (
     <>
@@ -40,20 +41,20 @@ export default function Contact() {
       />
 
       <Stage
-        title="Contact"
-        tone="steel"
-        cutout={{ name: 'standing-navy', alt: 'Apostle Segun Obadje', at: '68%' }}
+        look="navy"
+        lines={['Contact *us*']}
+        cutout={{ name: 'standing-navy', alt: 'Apostle Segun Obadje smiling', at: '74%' }}
         lede="For invitations, prayer requests, partnership and testimonies."
       >
-        <a href={`mailto:${CONTACT_EMAIL}`} className="btn-ink">
+        <a href={`mailto:${CONTACT_EMAIL}`} className="btn-sun">
           {CONTACT_EMAIL}
         </a>
       </Stage>
 
-      <section className="bg-white py-20 lg:py-28">
+      <section className="look-page py-12 lg:py-16">
         {FORM_ENDPOINT ? (
           <div className="gutter max-w-4xl">
-            <h2 className="h-big opens mb-10 origin-left">Send a message</h2>
+            <h2 className="h-big mb-10">Send a message</h2>
             <form onSubmit={handleSubmit} className="mt-6 space-y-5">
               <div>
                 <label htmlFor="c-name" className="font-bold">
@@ -83,15 +84,15 @@ export default function Contact() {
                 </label>
                 <textarea id="c-message" name="message" required rows={6} className={inputClass} />
               </div>
-              <button type="submit" className="btn-ink" disabled={state === 'sending'}>
+              <button type="submit" className="btn-navy" disabled={state === 'sending'}>
                 {state === 'sending' ? 'Sending…' : 'Send message'}
               </button>
               <p aria-live="polite" className="font-display text-sm font-semibold">
-                {state === 'sent' && <span className="text-plum">Message sent. Thank you. The team will respond.</span>}
+                {state === 'sent' && <span className="text-navy">Message sent. Thank you. The team will respond.</span>}
                 {state === 'error' && (
-                  <span className="text-ink">
+                  <span className="text-navy">
                     The message could not be sent. Please email{' '}
-                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-plum underline">
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-navy underline">
                       {CONTACT_EMAIL}
                     </a>{' '}
                     directly.
@@ -102,14 +103,16 @@ export default function Contact() {
           </div>
         ) : (
           <>
-            <h2 className="gutter h-big opens origin-left">Write to us about</h2>
-            <ul className="mt-10">
-              {REASONS.map((reason) => (
+            <h2 className="gutter h-big draws">
+              <Marked text="Write to us *about*" />
+            </h2>
+            <ul className="mt-7">
+              {REASONS.filter((reason) => !reason.startsWith('Invitation')).map((reason) => (
                 <li key={reason} className="row-clip">
-                  <div className="row-sweep gutter group transition-colors duration-300 focus-within:text-white [@media(hover:hover)]:hover:text-white">
+                  <div className="row-sweep gutter group">
                     <a
                       href={mailto(reason)}
-                      className="h-mid block py-5 transition-transform duration-500 [@media(hover:hover)]:group-hover:translate-x-3"
+                      className="h-mid block py-3 transition-transform duration-500 [@media(hover:hover)]:group-hover:translate-x-3"
                     >
                       {reason}
                     </a>
@@ -117,14 +120,14 @@ export default function Contact() {
                 </li>
               ))}
             </ul>
-            <p className="gutter mt-8 text-lg text-ink-mute">Tap one and your email app opens, ready to send.</p>
+            <p className="gutter mt-8 text-lg text-navy-mute">Tap one and your email app opens, ready to send.</p>
           </>
         )}
       </section>
 
       {(PRAYER_LINE_PHONE || PRAYER_LINE_EMAIL) && (
-        <section className="gutter bg-gold-bright py-20 text-ink">
-          <h2 className="h-big opens origin-left">Prayer line</h2>
+        <section className="gutter look-sun py-12">
+          <h2 className="h-big">Prayer line</h2>
           {PRAYER_LINE_PHONE && (
             <a href={`tel:${PRAYER_LINE_PHONE.replace(/\s/g, '')}`} className="h-mid mt-8 block">
               {PRAYER_LINE_PHONE}
@@ -138,13 +141,13 @@ export default function Contact() {
         </section>
       )}
 
-      <section className="gutter bg-plum py-20 text-white lg:py-28">
-        <h2 className="h-big opens origin-left">Host SOTM</h2>
+      <section className="gutter look-navy py-12 lg:py-16">
+        <h2 className="h-big">Host SOTM</h2>
         <p className="lede mt-6 max-w-2xl">
-          To invite Apostle Segun or Pastor Funke Obadje, email your church or organisation, city, proposed dates and
+          To invite Apostle Segun Obadje or Pastor Funke Obadje, email your church or organisation, city, proposed dates and
           contact details. The team will respond with hosting guidelines.
         </p>
-        <a href={mailto('Invitation to host SOTM')} className="btn-gold mt-9">
+        <a href={mailto('Invitation to host SOTM')} className="btn-sun mt-7">
           Email an invitation
         </a>
       </section>

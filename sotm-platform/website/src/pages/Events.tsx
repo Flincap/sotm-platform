@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Marked from '../components/Mark'
 import PlatformRow from '../components/PlatformRow'
 import Seo from '../components/Seo'
 import Stage from '../components/Stage'
@@ -18,21 +19,20 @@ export default function Events() {
       />
 
       <Stage
-        title="Events"
-        tone="ink"
-        lights="preaching-with-notes"
-        cutout={{ name: 'preaching-open-hand', alt: 'Apostle Segun Obadje preaching', at: '70%' }}
-        lede="Conferences, schools of ministry and visits with Apostle Segun and Pastor Funke Obadje."
+        look="blue"
+        lines={['Events']}
+        cutout={{ name: 'portrait-arms-folded', alt: 'Apostle Segun Obadje', at: '72%' }}
+        lede="Conferences, schools of ministry and visits with Apostle Segun Obadje and Pastor Funke Obadje."
       />
 
-      <section className="gutter bg-gold-bright py-20 text-ink lg:py-28">
+      <section className="gutter look-sun py-12 lg:py-16">
         {events.length > 0 ? (
           <>
-            <h2 className="h-big opens origin-left">Coming up</h2>
-            <ul className="mt-12 space-y-12">
+            <h2 className="h-big">Coming up</h2>
+            <ul className="mt-8 space-y-12">
               {events.map((event) => (
                 <li key={`${event.title}-${event.isoDate}`}>
-                  <p className="text-xl font-bold text-plum-deep">{event.dateLabel}</p>
+                  <p className="text-xl font-bold text-navy">{event.dateLabel}</p>
                   <h3 className="h-mid mt-1">{event.title}</h3>
                   <p className="lede mt-2">
                     {event.venue}, {event.city}. Hosted by {event.host}.
@@ -44,8 +44,8 @@ export default function Events() {
         ) : (
           <>
             <h2 className="h-mid max-w-4xl">The next dates will be listed here once they are confirmed.</h2>
-            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <a href={MINISTRY_INSTAGRAM} {...external} className="btn-ink">
+            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <a href={MINISTRY_INSTAGRAM} {...external} className="btn-navy">
                 Follow on Instagram
               </a>
               <a href={LINKS.morningDewYouTube} {...external} className="link">
@@ -56,22 +56,26 @@ export default function Events() {
         )}
       </section>
 
-      <section className="gutter grid gap-x-16 gap-y-8 bg-white py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
-        <h2 className="h-big !text-[clamp(2.4rem,4.4vw,4.75rem)] lg:sticky lg:top-24 lg:self-start">Our conferences</h2>
+      <section className="gutter grid gap-x-16 gap-y-4 look-page py-12 lg:grid-cols-[1fr_1.6fr] lg:py-16">
+        <h2 className="h-big draws lg:sticky lg:top-24 lg:self-start">
+          <Marked text="Our *conferences*" />
+        </h2>
         <ul>
-          {gatherings.map((g, i) => (
-            <PlatformRow key={g.name} platform={g} startOpen={i === 0} />
+          {gatherings.map((g) => (
+            <PlatformRow key={g.name} platform={g} />
           ))}
         </ul>
       </section>
 
-      <section className="gutter bg-plum py-20 text-white lg:py-32">
-        <h2 className="h-big opens max-w-6xl origin-left">Invite them to your city</h2>
+      <section className="gutter look-navy py-12 lg:py-16">
+        <h2 className="h-big max-w-6xl">
+          Invite them <span className="text-sun">to your city</span>
+        </h2>
         <p className="lede mt-6 max-w-xl">
           Churches, conferences and campus fellowships host SOTM meetings. Send an invitation and the team will follow up
           with hosting guidelines.
         </p>
-        <Link to="/contact" className="btn-gold mt-9">
+        <Link to="/contact" className="btn-sun mt-7">
           Send an invitation
         </Link>
       </section>

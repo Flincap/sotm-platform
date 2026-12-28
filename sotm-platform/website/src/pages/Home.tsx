@@ -4,14 +4,17 @@ import BookRiver from '../components/BookRiver'
 import Drift from '../components/Drift'
 import Leverage from '../components/Leverage'
 import Lit from '../components/Lit'
+import Marked from '../components/Mark'
 import MorningDew from '../components/MorningDew'
 import Nations from '../components/Nations'
-import Photo from '../components/Photo'
 import Seo from '../components/Seo'
 import Stage from '../components/Stage'
+import Stretch from '../components/Stretch'
 import TeachingSeriesList from '../components/TeachingSeriesList'
 import { fetchFeatured, fetchMessages, formatDate, type ApiMessage } from '../lib/api'
 import { BOOKS, SITE_DESCRIPTION, VISION, VISION_REF, upcomingEvents } from '../data'
+
+const PARTNER = ['Partner', 'with us']
 
 export default function Home() {
   const events = upcomingEvents().slice(0, 3)
@@ -45,14 +48,14 @@ export default function Home() {
       <Seo title="Teaching New Creation Realities" description={SITE_DESCRIPTION} />
 
       <Stage
-        home
-        title="New Creation"
-        phoneLines={['New', 'Creation']}
-        tone="steel"
-        cutout={{ name: 'segun-and-funke-obadje', alt: 'Apostle Segun Obadje and Pastor Funke Obadje', at: '64%' }}
-        lede="Realities, taught with simplicity and clarity by Apostle Segun and Pastor Funke Obadje."
+        size="home"
+        look="navy"
+        lines={['New Creation *Realities*']}
+        phoneLines={['New Creation', '*Realities*']}
+        cutout={{ name: 'segun-and-funke-2027', alt: 'Apostle Segun Obadje and Pastor Funke Obadje', at: '66%' }}
+        lede="Taught with simplicity and clarity by Apostle Segun Obadje and Pastor Funke Obadje."
       >
-        <Link to="/messages" className="btn-ink">
+        <Link to="/messages" className="btn-sun">
           Listen to messages
         </Link>
         <a href="#morning-dew" className="link">
@@ -63,28 +66,30 @@ export default function Home() {
       <MorningDew />
 
       {/* Messages: the real titles from the library, moving past */}
-      <section className="overflow-hidden bg-white pt-20 lg:pt-28">
+      <section className="overflow-hidden look-page pt-12 lg:pt-16">
         <div className="gutter flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-          <h2 className="h-big opens origin-left whitespace-nowrap">Messages</h2>
-          <Link to="/messages" className="btn-plum">
+          <h2 className="h-big draws">
+            <Marked text="Hear the *Word*" />
+          </h2>
+          <Link to="/messages" className="btn-navy">
             {total > 0 ? `Hear all ${total.toLocaleString('en-GB')}` : 'Hear them all'}
           </Link>
         </div>
         {rows.length > 0 && (
-          <div className="mt-10 pb-14 lg:mt-14 lg:pb-20">
+          <div className="mt-5 pb-10 lg:mt-7 lg:pb-12">
             {rows.map((row, r) => (
-              <Drift key={r} label="Latest messages" speed={r ? -48 : 48} className="py-3">
+              <Drift key={r} label="Latest messages" speed={r ? -48 : 48} className="py-2">
                 {(copy) =>
                   row.map((m) => (
-                    <li key={m.id} className="mr-10 shrink-0 sm:mr-16">
+                    <li key={m.id} className="mr-9 shrink-0 sm:mr-14">
                       <Link
                         to={`/messages/${m.id}`}
                         state={{ message: m }}
                         tabIndex={copy ? -1 : undefined}
-                        className="title-drift block whitespace-nowrap font-extrabold"
+                        className="title-drift block whitespace-nowrap px-1 font-news font-medium"
                       >
-                        {m.title}
-                        <span className="mt-1 block text-base font-semibold tracking-normal text-ink-mute">
+                        <span className="mark">{m.title}</span>
+                        <span className="mt-1 block font-sans text-base font-semibold tracking-normal text-navy-mute">
                           {formatDate(m.date)}
                         </span>
                       </Link>
@@ -98,10 +103,12 @@ export default function Home() {
         <TeachingSeriesList />
       </section>
 
-      <section className="overflow-hidden bg-parchment pt-20 lg:pt-28">
+      <section className="overflow-hidden look-page pt-12 lg:pt-16">
         <div className="gutter flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-          <h2 className="h-big opens origin-left whitespace-nowrap">Books</h2>
-          <Link to="/books" className="btn-ink">
+          <h2 className="h-big draws">
+            <Marked text="Books to *grow* with" />
+          </h2>
+          <Link to="/books" className="btn-navy">
             See all {BOOKS.length}
           </Link>
         </div>
@@ -110,26 +117,14 @@ export default function Home() {
 
       <Leverage />
 
-      {/* The nations */}
-      <section className="relative isolate overflow-hidden bg-ink text-white">
-        <div className="gutter grid items-center gap-8 py-16 lg:min-h-[100svh] lg:grid-cols-[1fr_1.05fr] lg:py-10">
-          <div className="relative z-10">
-            <h2 className="sr-only">Our vision</h2>
-            <Lit className="h-mid !text-[clamp(1.75rem,3.1vw,3rem)] !leading-[1.12] !tracking-[-0.03em]">{VISION}</Lit>
-            <p className="mt-6 text-white/80">{VISION_REF}</p>
-          </div>
-          <Nations className="lg:-ml-[4%] lg:w-[108%]" />
-        </div>
-      </section>
-
       {/* Meetings show only when a confirmed date is in data.ts */}
       {events.length > 0 && (
-        <section className="gutter bg-white py-20">
-          <h2 className="h-big opens origin-left">Meetings</h2>
-          <ul className="mt-10 space-y-8">
+        <section className="gutter look-page py-12">
+          <h2 className="h-big">Meetings</h2>
+          <ul className="mt-7 space-y-8">
             {events.map((event) => (
               <li key={`${event.title}-${event.isoDate}`}>
-                <p className="text-lg font-bold text-plum">{event.dateLabel}</p>
+                <p className="text-lg font-bold text-navy">{event.dateLabel}</p>
                 <h3 className="h-mid mt-1">{event.title}</h3>
                 <p className="mt-2 text-lg">
                   {event.venue}, {event.city}
@@ -137,44 +132,62 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <Link to="/events" className="btn-ink mt-10">
+          <Link to="/events" className="btn-navy mt-7">
             See all events
           </Link>
         </section>
       )}
 
-      {/* Meet them */}
-      <section className="relative isolate overflow-hidden bg-steel text-ink">
-        <div className="lg:absolute lg:inset-0 lg:-z-10">
-          <Photo
-            name="portrait-wide"
-            alt="Apostle Segun Obadje smiling"
-            sizes="100vw"
-            className="aspect-[5/4] h-full w-full object-cover object-[70%_18%]"
-          />
+      {/* His name as the brand guide sets it: APOSTLE on its own line, in yellow,
+          with letters of the same height. He stands clear of the words. */}
+      <section className="look-navy relative isolate overflow-hidden lg:min-h-[35rem]">
+        <div className="absolute inset-0 -z-10 overflow-hidden [--light:76%]" aria-hidden="true">
+          <div className="blue-light" />
         </div>
-        <div className="gutter flex flex-col items-start justify-center py-14 lg:min-h-[100svh] lg:w-[50%]">
-          <h2 className="h-big opens origin-left !text-[clamp(2.6rem,6vw,6.5rem)]">Apostle Segun Obadje</h2>
-          <p className="lede mt-6 max-w-md font-semibold">
+        <div className="gutter flex flex-col items-start justify-center pt-12 lg:min-h-[35rem] lg:w-[56%] lg:py-14">
+          <h2 className="h-big">
+            <span className="block text-sun">Apostle</span>
+            <span className="block whitespace-nowrap">Segun Obadje</span>
+          </h2>
+          <p className="lede mt-4 max-w-md font-semibold">
             President of SOTM and Set-Man of God&rsquo;s Love Tabernacle (GLT) Church Worldwide.
           </p>
-          <Link to="/about" className="btn-ink mt-8">
-            Read their story
+          <Link to="/about" className="btn-sun mt-6">
+            Read his story
           </Link>
+        </div>
+        <img
+          src="/images/cutouts/grey-suit-looking-left-l.webp"
+          srcSet="/images/cutouts/grey-suit-looking-left-s.webp 717w, /images/cutouts/grey-suit-looking-left-l.webp 1148w"
+          sizes="(min-width: 1024px) 40vw, 90vw"
+          alt="Apostle Segun Obadje smiling"
+          loading="lazy"
+          className="ml-auto mt-2 h-[84vw] w-auto max-w-none sm:h-[24rem] lg:absolute lg:bottom-0 lg:right-0 lg:mt-0 lg:h-[92%]"
+        />
+        <span aria-hidden="true" className="absolute inset-x-5 bottom-5 h-[2px] bg-sun sm:inset-x-8 lg:inset-x-14 lg:bottom-7" />
+      </section>
+
+      {/* The nations */}
+      <section className="look-page overflow-hidden">
+        <div className="gutter grid items-center gap-6 py-12 lg:grid-cols-[1.15fr_1fr] lg:py-16">
+          <div>
+            <h2 className="font-bold">Our vision</h2>
+            <span aria-hidden="true" className="line-in mb-6 mt-3 block h-[2px] bg-navy" />
+            <Lit className="h-mid">{VISION}</Lit>
+            <p className="mt-5 font-semibold text-navy-mute">{VISION_REF}</p>
+          </div>
+          <Nations className="mx-auto max-w-[34rem]" />
         </div>
       </section>
 
-      <section className="relative isolate overflow-hidden bg-plum text-white">
-        <div className="absolute inset-0 -z-10 [--ray:0.13]" aria-hidden="true">
-          <div className="stage-rays" />
-        </div>
-        <div className="gutter flex flex-col items-start py-24 lg:py-36">
-          <h2 className="h-big opens origin-left text-gold-bright !text-[clamp(3rem,11vw,12rem)]">Partner with us</h2>
-          <p className="lede mt-6 max-w-lg font-semibold">
+      <section className="look-blue gutter py-12 lg:py-16">
+        <Stretch lines={PARTNER} height={0.13} />
+        <div className="mt-7 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <p className="lede max-w-lg font-semibold">
             Pray, give and help put teaching into hands and homes across the nations.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Link to="/partner" className="btn-gold">
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link to="/partner" className="btn-sun">
               Become a partner
             </Link>
             <Link to="/give" className="link">
