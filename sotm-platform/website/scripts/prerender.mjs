@@ -45,7 +45,7 @@ for (const [path, file] of Object.entries(PAGES)) {
   const fullTitle = escape(`${title} | ${SITE_NAME}`)
   const text = escape(description)
   const url = path === '/' ? SITE_URL : `${SITE_URL}${path}`
-  const image = `${SITE_URL}/images/share.jpg`
+  const image = `${SITE_URL}/images/share-2027.jpg`
   const tags = [
     `<link rel="canonical" href="${url}" />`,
     `<meta property="og:type" content="website" />`,
