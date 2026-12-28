@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Seo from '../components/Seo'
+import Marked from '../components/Mark'
 import MessageRow from '../components/MessageRow'
 import Stage from '../components/Stage'
 import TeachingSeriesList from '../components/TeachingSeriesList'
@@ -112,11 +113,11 @@ export default function Messages() {
   const canLoadMore = totalPages !== null && page < totalPages
 
   const chip = (active: boolean) =>
-    `shrink-0 whitespace-nowrap py-2 text-lg font-bold transition-colors ${
-      active ? 'text-plum underline decoration-[3px] underline-offset-8' : 'text-ink-mute hover:text-ink'
+    `shrink-0 whitespace-nowrap py-2.5 font-bold transition-colors ${
+      active ? 'text-navy underline decoration-sun decoration-[5px] underline-offset-[7px]' : 'text-navy-mute hover:text-navy'
     }`
   const select =
-    'max-w-[15rem] cursor-pointer truncate border-0 bg-transparent py-2 pr-2 text-lg font-bold text-ink hover:text-plum'
+    'h-12 min-w-0 flex-1 cursor-pointer truncate border-0 bg-white pl-3 pr-1 font-bold text-navy lg:w-52 lg:flex-none'
 
   return (
     <>
@@ -126,31 +127,34 @@ export default function Messages() {
       />
 
       <Stage
-        title="Messages"
-        tone="ink"
-        lights="preaching-open-hand"
-        cutout={{ name: 'preaching-with-notes', alt: 'Apostle Segun Obadje teaching from his notes', at: '68%' }}
-        lede="Find a message and download it to your phone."
+        look="navy"
+        size="compact"
+        lines={['Messages']}
+        cutout={{ name: 'preaching-open-bible', alt: 'Apostle Segun Obadje teaching with his Bible open' }}
       />
 
-      <section className="bg-parchment pb-20 lg:pb-28">
+      <section className="look-page pb-12 lg:pb-16">
         <form role="search" aria-label="Search messages" onSubmit={(e) => e.preventDefault()}>
-          <div className="gutter bg-gold-bright py-6 sm:py-8">
-            <label htmlFor="msg-search" className="sr-only">
-              Search by title
-            </label>
-            <input
-              id="msg-search"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={totalMessages && !hasActiveFilters ? `Search ${totalMessages.toLocaleString('en-GB')} messages` : 'Search by title'}
-              className="h-mid w-full border-0 bg-transparent py-1 !leading-tight text-ink placeholder:text-ink/60"
-            />
-          </div>
-
-          <div className="gutter flex flex-col gap-x-10 gap-y-2 pt-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex gap-x-6">
+          <div className="gutter flex flex-col gap-2 pt-4 lg:flex-row lg:pt-7">
+            <div className="search-box flex h-[3.25rem] items-center bg-white lg:h-12 lg:flex-1">
+              <label htmlFor="msg-search" className="flex h-full items-center pl-4 pr-3 text-navy">
+                <span className="sr-only">Search by title</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="8.5" cy="8.5" r="6" />
+                  <path d="m13.2 13.2 4.8 4.8" />
+                </svg>
+              </label>
+              <input
+                id="msg-search"
+                type="search"
+                enterKeyHint="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by title"
+                className="h-full w-full min-w-0 appearance-none border-0 bg-transparent pr-4 text-base font-semibold text-navy placeholder:font-medium placeholder:text-navy-mute"
+              />
+            </div>
+            <div className="flex gap-2">
               <label htmlFor="msg-speaker" className="sr-only">
                 Minister
               </label>
@@ -165,7 +169,7 @@ export default function Messages() {
               <label htmlFor="msg-year" className="sr-only">
                 Year
               </label>
-              <select id="msg-year" value={year} onChange={(e) => setYear(e.target.value)} className={select}>
+              <select id="msg-year" value={year} onChange={(e) => setYear(e.target.value)} className={`${select} lg:!w-36`}>
                 <option value={ALL}>All years</option>
                 {yearOptions().map((y) => (
                   <option key={y} value={y}>
@@ -174,25 +178,13 @@ export default function Messages() {
                 ))}
               </select>
             </div>
-            <p className="font-semibold text-ink-mute" aria-live="polite">
-              {loading
-                ? 'Loading the library…'
-                : totalMessages !== null
-                  ? `${totalMessages.toLocaleString('en-GB')} ${totalMessages === 1 ? 'message' : 'messages'}`
-                  : ''}
-              {hasActiveFilters && !loading && (
-                <button type="button" onClick={clearFilters} className="link ml-5 text-plum">
-                  Clear
-                </button>
-              )}
-            </p>
           </div>
 
           {categories.length > 0 && (
             <div
               role="group"
               aria-label="Category"
-              className="gutter no-bar flex gap-x-7 overflow-x-auto pb-3 pt-1 lg:flex-wrap"
+              className="gutter no-bar flex gap-x-6 overflow-x-auto pt-2 lg:flex-wrap"
             >
               <button type="button" aria-pressed={!category} onClick={() => setCategory(ALL)} className={chip(!category)}>
                 Everything
@@ -210,32 +202,45 @@ export default function Messages() {
               ))}
             </div>
           )}
+
+          <p className="gutter pt-1 text-sm font-semibold text-navy-mute" aria-live="polite">
+            {loading
+              ? 'Loading the library…'
+              : totalMessages !== null
+                ? `${totalMessages.toLocaleString('en-GB')} ${totalMessages === 1 ? 'message' : 'messages'}`
+                : ''}
+            {hasActiveFilters && !loading && (
+              <button type="button" onClick={clearFilters} className="link ml-4 !text-sm text-navy">
+                Clear
+              </button>
+            )}
+          </p>
         </form>
 
         {error && !loading && (
-          <div className="gutter py-16">
+          <div className="gutter py-10">
             <p className="h-mid max-w-3xl">{error}</p>
-            <button type="button" className="btn-ink mt-8" onClick={() => void load(1, filters, false)}>
+            <button type="button" className="btn-navy mt-8" onClick={() => void load(1, filters, false)}>
               Try again
             </button>
           </div>
         )}
 
         {loading && (
-          <ul className="mt-6 animate-pulse" aria-hidden="true">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <li key={i} className="gutter py-6">
-                <div className="h-9 bg-ink/10" style={{ width: `${70 - ((i * 17) % 35)}%` }} />
-                <div className="mt-3 h-4 w-56 bg-ink/10" />
+          <ul className="gutter mt-2 grid animate-pulse lg:grid-cols-2 lg:gap-x-12" aria-hidden="true">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <li key={i} className="py-4">
+                <div className="h-5 bg-navy/10" style={{ width: `${70 - ((i * 17) % 35)}%` }} />
+                <div className="mt-2 h-4 w-48 bg-navy/10" />
               </li>
             ))}
           </ul>
         )}
 
         {!loading && !error && messages.length === 0 && (
-          <div className="gutter py-16">
+          <div className="gutter py-10">
             <p className="h-mid">No messages match that yet.</p>
-            <button type="button" className="btn-ink mt-8" onClick={clearFilters}>
+            <button type="button" className="btn-navy mt-8" onClick={clearFilters}>
               Show every message
             </button>
           </div>
@@ -243,7 +248,7 @@ export default function Messages() {
 
         {!loading && !error && messages.length > 0 && (
           <>
-            <ul className="mt-6">
+            <ul className="gutter mt-2 grid lg:grid-cols-2 lg:gap-x-12">
               {messages.map((m) => (
                 <li key={m.id}>
                   <MessageRow message={m} />
@@ -251,10 +256,10 @@ export default function Messages() {
               ))}
             </ul>
             {canLoadMore && (
-              <div className="gutter mt-10">
+              <div className="gutter mt-5">
                 <button
                   type="button"
-                  className="btn-ink"
+                  className="btn-navy w-full sm:w-auto"
                   disabled={loadingMore}
                   onClick={() => void load(page + 1, filters, true)}
                 >
@@ -266,8 +271,10 @@ export default function Messages() {
         )}
       </section>
 
-      <section className="bg-white pt-20">
-        <h2 className="gutter h-big opens mb-10 origin-left">Watch the series</h2>
+      <section className="look-page pt-20">
+        <h2 className="gutter h-big draws mb-6">
+          <Marked text="Watch the *series*" />
+        </h2>
         <TeachingSeriesList />
       </section>
     </>

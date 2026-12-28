@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import MessageRow from '../components/MessageRow'
+import Marked from '../components/Mark'
 import Seo from '../components/Seo'
 import {
   downloadMessage,
@@ -14,7 +15,7 @@ import {
 import { SITE_URL } from '../data'
 
 const FIGURES: Record<string, string | undefined> = {
-  'Apostle Segun Obadje': '/images/cutouts/preaching-with-notes-l.webp',
+  'Apostle Segun Obadje': '/images/cutouts/preaching-open-bible-l.webp',
   'Pastor Funke Obadje': '/images/pastor-funke-obadje.webp',
 }
 
@@ -66,7 +67,7 @@ export default function MessageDetail() {
 
   if (loading && !message) {
     return (
-      <section className="gutter flex min-h-[100svh] items-center bg-plum text-white">
+      <section className="gutter flex min-h-[70svh] items-center look-navy">
         <p className="h-mid animate-pulse">Loading message…</p>
       </section>
     )
@@ -74,9 +75,9 @@ export default function MessageDetail() {
 
   if (!message) {
     return (
-      <section className="gutter flex min-h-[100svh] flex-col items-start justify-center bg-plum text-white">
-        <h1 className="h-big max-w-5xl !text-[clamp(2.2rem,5vw,5rem)]">{error || 'Message not found.'}</h1>
-        <Link to="/messages" className="btn-gold mt-9">
+      <section className="gutter flex min-h-[70svh] flex-col items-start justify-center look-navy">
+        <h1 className="h-big max-w-5xl">{error || 'Message not found.'}</h1>
+        <Link to="/messages" className="btn-sun mt-7">
           See all messages
         </Link>
       </section>
@@ -85,7 +86,7 @@ export default function MessageDetail() {
 
   const shareUrl = `${SITE_URL}/messages/${message.id}`
   const shareText = `${message.title}, ${message.speaker}`
-  const meta = [formatDate(message.date), formatDuration(message.duration), message.size].filter(Boolean).join(', ')
+  const meta = [message.category?.join(', '), formatDate(message.date), formatDuration(message.duration), message.size].filter(Boolean).join(', ')
   const collection = message.isSeries && message.seriesTitle
     ? message.seriesTitle
     : message.specialMeeting && message.specialMeetingName
@@ -129,32 +130,32 @@ export default function MessageDetail() {
       <Seo title={message.title} description={message.description || `${message.title} by ${message.speaker}`} />
 
       <article>
-        <header className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-plum text-white">
+        <header className="relative isolate flex min-h-[70svh] flex-col justify-end overflow-hidden look-navy">
           {image ? (
             <>
               <img src={image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-plum-deep via-plum-deep/75 to-plum-deep/40" />
+              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/75 to-navy/40" />
             </>
           ) : (
-            <div className="absolute inset-0 -z-10 [--ray:0.15]" aria-hidden="true">
-              <div className="stage-rays" />
+            <div className="absolute inset-0 -z-10 [--light:76%]" aria-hidden="true">
+              <div className="blue-light" />
               {figure && <img src={figure} alt="" className="absolute bottom-0 right-[6%] hidden h-[86%] w-auto max-w-none lg:block" />}
             </div>
           )}
-          <div className={`gutter pb-12 pt-32 lg:pb-16 ${figure && !image ? 'lg:max-w-[64%]' : ''}`}>
-            <h1 className="detail-title font-extrabold">{message.title}</h1>
+          <div className={`gutter pb-9 pt-24 lg:pb-14 ${figure && !image ? 'lg:max-w-[64%]' : ''}`}>
+            <h1 className="detail-title font-bebas uppercase">{message.title}</h1>
             <div className="stage-foot">
-              <p className="lede mt-7 font-semibold">
+              <p className="lede mt-4 font-semibold">
                 {message.speaker}
-                {collection && <span className="block text-gold-bright">{collection}</span>}
+                {collection && <span className="block text-sun">{collection}</span>}
               </p>
               {meta && <p className="mt-1 text-white/85">{meta}</p>}
-              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-5">
+              <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-5">
                 <button
                   type="button"
                   onClick={onDownload}
                   disabled={downloading || !message.downloadUrl}
-                  className="btn-gold !min-h-[4rem] !pl-8 !pr-12 text-lg disabled:cursor-not-allowed disabled:opacity-50"
+                  className="btn-sun !min-h-[3.5rem] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {downloading ? 'Starting download…' : 'Download message'}
                 </button>
@@ -187,22 +188,19 @@ export default function MessageDetail() {
           </div>
         </header>
 
-        {(message.description || message.category?.length > 0) && (
-          <div className="gutter bg-white py-16 lg:py-24">
-            {message.description && (
-              <p className="max-w-3xl font-serif text-2xl leading-relaxed">{message.description}</p>
-            )}
-            {message.category?.length > 0 && (
-              <p className={`h-mid text-plum ${message.description ? 'mt-8' : ''}`}>{message.category.join(', ')}</p>
-            )}
+        {message.description && (
+          <div className="gutter look-page py-12">
+            <p className="max-w-3xl font-news text-xl leading-relaxed">{message.description}</p>
           </div>
         )}
       </article>
 
       {related.length > 0 && (
-        <section className="bg-parchment py-16 lg:py-24">
-          <h2 className="gutter h-big opens origin-left">Keep listening</h2>
-          <ul className="mt-8">
+        <section className="look-page py-12 lg:py-16">
+          <h2 className="gutter h-big draws">
+            <Marked text="Keep *listening*" />
+          </h2>
+          <ul className="gutter mt-5 grid lg:grid-cols-2 lg:gap-x-12">
             {related.map((m) => (
               <li key={m.id}>
                 <MessageRow message={m} />
@@ -210,7 +208,7 @@ export default function MessageDetail() {
             ))}
           </ul>
           <div className="gutter mt-8">
-            <Link to="/messages" className="btn-ink">
+            <Link to="/messages" className="btn-navy">
               See all messages
             </Link>
           </div>

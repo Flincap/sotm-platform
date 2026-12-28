@@ -33,16 +33,24 @@ const WORLDWIDE = [
 export default function Footer() {
   const year = new Date().getFullYear()
   const socials = SOCIALS.filter((s) => s.url)
-  const quiet = 'py-1 text-white/75 transition-colors hover:text-gold-bright'
+  const quiet = 'py-2 text-white/75 transition-colors hover:text-sun'
 
   return (
-    <footer className="gutter relative overflow-hidden bg-ink pt-16 text-white">
-      <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
+    <footer className="gutter bg-navy pb-8 pt-10 text-white lg:pt-14">
+      <div className="flex flex-col gap-7 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="h-mid break-words transition-colors hover:text-gold-bright">
+          <img
+            src="/images/sotm-full-white.webp"
+            alt="Segun Obadje Teaching Ministries"
+            width={1000}
+            height={493}
+            loading="lazy"
+            className="mb-6 h-28 w-auto"
+          />
+          <a href={`mailto:${CONTACT_EMAIL}`} className="break-words text-lg font-bold transition-colors hover:text-sun">
             {CONTACT_EMAIL}
           </a>
-          <ul className="mt-6 flex gap-2">
+          <ul className="mt-3 flex gap-2">
             {socials.map((s) => (
               <li key={s.name}>
                 <a
@@ -50,7 +58,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Apostle Segun Obadje on ${s.name}`}
-                  className="-ml-3 mr-3 flex h-12 w-12 items-center justify-center text-white transition hover:-translate-y-1 hover:text-gold-bright"
+                  className="-ml-3 mr-3 flex h-12 w-12 items-center justify-center text-white transition hover:-translate-y-1 hover:text-sun"
                 >
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d={SOCIAL_ICONS[s.name]} />
@@ -61,19 +69,19 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div className="max-w-2xl">
+        <div className="max-w-3xl">
           <nav aria-label="Footer">
-            <ul className="flex flex-wrap gap-x-7 gap-y-1 text-lg font-bold">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1 font-bold">
               {PAGES.map(([to, label]) => (
                 <li key={to}>
-                  <Link to={to} className="block py-1 transition-colors hover:text-gold-bright">
+                  <Link to={to} className="block py-2 transition-colors hover:text-sun">
                     {label}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-1">
+          <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
             {WORLDWIDE.map(([url, label]) => (
               <li key={url}>
                 <a href={url} target="_blank" rel="noopener noreferrer" className={`block ${quiet}`}>
@@ -85,17 +93,12 @@ export default function Footer() {
         </div>
       </div>
 
-      <p className="mt-14 flex flex-wrap justify-between gap-x-8 gap-y-1 text-sm text-white/70">
+      <p className="mt-8 flex flex-wrap justify-between gap-x-8 gap-y-1 text-sm text-white/70">
         <span>
           © {year} {SITE_NAME}. All rights reserved.
         </span>
         <span>Jesus Christ is Lord.</span>
       </p>
-
-      {/* The mark, as large as the screen, rising out of the bottom edge */}
-      <div className="relative -mb-[9%] mt-8 overflow-hidden" aria-hidden="true">
-        <img src="/images/logo-light.png" alt="" width={1103} height={447} loading="lazy" className="footer-mark w-full" />
-      </div>
     </footer>
   )
 }

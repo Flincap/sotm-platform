@@ -1,5 +1,7 @@
-@import '@fontsource-variable/mona-sans/wdth.css';
-@import '@fontsource-variable/source-serif-4';
+@import '@fontsource/bebas-neue/latin-400.css';
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/newsreader/wght.css';
+@import '@fontsource-variable/figtree/wght.css';
 
 @tailwind base;
 @tailwind components;
@@ -12,7 +14,7 @@
   }
 
   body {
-    @apply overflow-x-clip bg-parchment font-display text-ink antialiased;
+    @apply overflow-x-clip bg-page font-sans text-navy antialiased;
   }
 
   h1,
@@ -28,11 +30,11 @@
   }
 
   ::selection {
-    @apply bg-gold-bright text-ink;
+    @apply bg-sun text-navy;
   }
 
   :focus-visible {
-    outline: 3px solid #c99938;
+    outline: 3px solid #2a35ff;
     outline-offset: 4px;
   }
 }
@@ -42,71 +44,127 @@
     @apply px-5 sm:px-8 lg:px-14;
   }
 
-  /* Big wide headline used on every section */
-  .h-big {
-    @apply font-display font-extrabold;
-    font-size: clamp(2.7rem, 7.6vw, 7.5rem);
-    font-stretch: 118%;
-    line-height: 0.94;
-    letter-spacing: -0.045em;
+  /* The three looks in the brand guide. Each section picks one, and the
+     headline style follows it. */
+  .look-navy {
+    background: #0a1430;
+    color: #fff;
   }
 
+  .look-page {
+    background: #f6f6f3;
+    color: #0a1430;
+  }
+
+  .look-blue {
+    background: #2a35ff;
+    color: #fff;
+  }
+
+  .look-sun {
+    background: #ffc93c;
+    color: #0a1430;
+  }
+
+  .look-navy :focus-visible,
+  .look-blue :focus-visible {
+    outline-color: #ffc93c;
+  }
+
+  .h-big,
   .h-mid {
-    @apply font-display font-extrabold;
-    font-size: clamp(1.7rem, 3.4vw, 3.25rem);
-    font-stretch: 112%;
+    text-wrap: balance;
+  }
+
+  .look-page .h-big {
+    @apply font-news font-medium;
+    font-size: clamp(2.3rem, 4.6vw, 4.4rem);
+    line-height: 1.06;
+    letter-spacing: -0.022em;
+  }
+
+  .look-page .h-mid {
+    @apply font-news font-medium;
+    font-size: clamp(1.45rem, 2.2vw, 2.1rem);
+    line-height: 1.18;
+    letter-spacing: -0.012em;
+  }
+
+  .look-navy .h-big {
+    @apply font-bebas font-normal uppercase;
+    font-size: clamp(3.1rem, 6.4vw, 6.2rem);
+    line-height: 0.92;
+  }
+
+  .look-navy .h-mid {
+    @apply font-bebas font-normal uppercase;
+    font-size: clamp(1.75rem, 2.7vw, 2.6rem);
     line-height: 1.02;
-    letter-spacing: -0.035em;
+  }
+
+  .look-blue .h-big,
+  .look-sun .h-big {
+    @apply font-stretch uppercase;
+    font-weight: 900;
+    font-size: clamp(2.6rem, 5.6vw, 5.5rem);
+    font-stretch: 90%;
+    line-height: 0.92;
+  }
+
+  .look-blue .h-mid,
+  .look-sun .h-mid {
+    @apply font-stretch uppercase;
+    font-weight: 850;
+    font-size: clamp(1.35rem, 2.1vw, 2rem);
+    font-stretch: 85%;
+    line-height: 1.04;
   }
 
   .lede {
-    font-size: clamp(1.1rem, 1.45vw, 1.4rem);
+    font-size: clamp(1.05rem, 1.25vw, 1.2rem);
     line-height: 1.45;
   }
 
-  /* Button cut to a sword point, from the sword in the SOTM mark. The shape is
-     on a layer behind the words, so the keyboard focus ring is never clipped. */
+  /* Button in the shape of the brand's highlighter stroke. The shape is on a
+     layer behind the words, so the keyboard focus ring is never clipped. */
   .btn {
-    @apply relative isolate inline-flex min-h-[3.25rem] items-center justify-center gap-3 whitespace-nowrap py-3 pl-6 pr-10 font-display text-[1.02rem] font-bold;
+    @apply relative isolate inline-flex min-h-[3.1rem] items-center justify-center gap-3 whitespace-nowrap px-7 py-3 font-sans text-base font-bold;
   }
 
   .btn::before {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: -0.1rem 0;
     z-index: -1;
     background: var(--btn);
-    clip-path: polygon(0 0, calc(100% - 1.3rem) 0, 100% 50%, calc(100% - 1.3rem) 100%, 0 100%);
-    transition: right 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), background-color 0.2s;
+    clip-path: polygon(0.8% 11%, 99% 0, 100% 50%, 98.8% 96%, 1.4% 100%, 0 55%);
+    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
   }
 
   .btn:hover::before {
-    right: -0.8rem;
+    transform: scale(1.05, 1.1) rotate(-0.6deg);
   }
 
-  .btn-gold {
-    @apply btn text-ink;
-    --btn: #e4b14a;
+  .btn-sun {
+    @apply btn text-navy;
+    --btn: #ffc93c;
   }
 
-  .btn-ink {
+  .btn-navy {
     @apply btn text-white;
-    --btn: #171226;
+    --btn: #0a1430;
   }
 
-  .btn-plum {
-    @apply btn text-white;
-    --btn: #7b3a6e;
-  }
-
-  .btn-white {
-    @apply btn text-ink;
-    --btn: #ffffff;
-  }
-
-  /* Text link with a blade underneath that draws itself again on hover */
+  /* Text link with a line underneath that draws itself again on hover */
   .link {
-    @apply relative inline-block pb-1.5 font-display text-[1.02rem] font-bold;
+    @apply relative inline-block pb-1 font-sans text-base font-bold;
+  }
+
+  /* Bigger area to tap than the words themselves */
+  .link::before {
+    content: '';
+    position: absolute;
+    inset: -0.6rem -0.4rem;
   }
 
   .link::after {
@@ -114,10 +172,9 @@
     position: absolute;
     left: 0;
     bottom: 0;
-    height: 3px;
+    height: 2px;
     width: 100%;
     background: currentColor;
-    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%);
     transform-origin: left;
   }
 
@@ -130,40 +187,64 @@
   }
 }
 
-/* ---------- Stage: people standing in front of giant words ---------- */
+/* ---------- Stage: the opening of every page ---------- */
 
 .stage {
   --mx: 0;
-  --my: 0;
   --sy: 0;
-  min-height: min(88svh, 58rem);
+  min-height: clamp(25rem, 62svh, 34rem);
 }
 
 .stage-home {
-  min-height: max(100svh, 38rem);
+  min-height: clamp(36rem, 92svh, 54rem);
+}
+
+.stage-books {
+  min-height: clamp(25rem, 44vw, 34rem);
+}
+
+.stage-compact {
+  min-height: 15rem;
+}
+
+@media (min-width: 1024px) {
+  .stage-compact {
+    min-height: 20rem;
+  }
 }
 
 .stage-word {
-  font-stretch: 125%;
-  font-weight: 850;
+  transform: translate3d(calc(var(--mx) * -10px), calc(var(--sy) * 0.3px), 0);
+}
+
+.word-navy {
+  @apply font-bebas font-normal uppercase;
+  line-height: 0.86;
+}
+
+.word-page {
+  @apply font-news font-medium;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.word-stretch {
+  @apply font-stretch uppercase;
+  font-weight: 900;
   line-height: 0.84;
-  letter-spacing: -0.055em;
-  transform: translate3d(calc(var(--mx) * -14px), calc(var(--sy) * 0.42px), 0);
 }
 
 .stage-person {
   bottom: 0;
   height: var(--person, 78%);
-  left: 50%;
-  transform: translate3d(calc(-50% + var(--mx) * 16px), 0, 0);
+  left: var(--at-phone, 50%);
+  transform: translate3d(calc(-50% + var(--mx) * 12px), 0, 0);
 }
 
 .stage-person img {
   height: 100%;
   width: auto;
   max-width: none;
-  object-fit: contain;
-  object-position: bottom;
 }
 
 @media (min-width: 1024px) {
@@ -172,33 +253,32 @@
   }
 }
 
-.stage-rays {
+/* The soft blue light behind him in the Navy look */
+.blue-light {
   position: absolute;
-  left: 60%;
-  top: 38%;
-  width: 190vmax;
-  height: 190vmax;
-  margin: -95vmax 0 0 -95vmax;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 255, 255, 0) 0deg,
-    rgba(255, 255, 255, var(--ray, 0.34)) 7deg,
-    rgba(255, 255, 255, 0) 15deg,
-    rgba(255, 255, 255, 0) 24deg
-  );
-  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.5) 32%, transparent 72%);
-  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.5) 32%, transparent 72%);
+  left: var(--light, 66%);
+  top: 46%;
+  width: max(46rem, 78vw);
+  height: max(46rem, 78vw);
+  margin: calc(max(46rem, 78vw) / -2) 0 0 calc(max(46rem, 78vw) / -2);
+  background: radial-gradient(closest-side, rgba(52, 98, 240, 0.95), rgba(38, 66, 190, 0.55) 38%, rgba(10, 20, 48, 0) 100%);
 }
 
-.stage-lights {
+/* The yellow highlighter from the Marked page look */
+.mark {
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+}
+
+.mark::before {
+  content: '';
   position: absolute;
-  inset: 0;
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
-  filter: blur(26px) saturate(1.3) hue-rotate(38deg);
-  transform: scale(1.3);
+  z-index: -1;
+  inset: 0.06em -0.09em -0.02em;
+  background: #ffc93c;
+  clip-path: polygon(0.3% 11%, 99.5% 0, 100% 50%, 99.4% 95%, 0.7% 100%, 0 55%);
+  transform-origin: left;
 }
 
 /* ---------- Books that stand up in 3D ---------- */
@@ -223,7 +303,7 @@
   height: 100%;
   width: auto;
   max-width: none;
-  box-shadow: 26px 26px 40px -18px rgba(23, 18, 38, 0.6);
+  box-shadow: 26px 26px 40px -18px rgba(10, 20, 48, 0.5);
 }
 
 /* the page edges */
@@ -244,7 +324,7 @@ a:focus-visible > .book .book-body {
   transform: rotateY(0deg) translateY(-14px) scale(1.04);
 }
 
-/* ---------- Message rows ---------- */
+/* ---------- Rows that get marked with the highlighter ---------- */
 
 .row-sweep {
   position: relative;
@@ -254,16 +334,13 @@ a:focus-visible > .book .book-body {
 .row-sweep::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0.3rem 0;
   z-index: -1;
-  background: var(--sweep, #7b3a6e);
-  clip-path: polygon(0 0, calc(100% - 3rem) 0, 100% 50%, calc(100% - 3rem) 100%, 0 100%);
-  transform: translateX(-101%);
-  transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1);
-}
-
-.row-clip {
-  overflow-x: clip;
+  background: #ffc93c;
+  clip-path: polygon(0.3% 11%, 99.5% 0, 100% 50%, 99.4% 95%, 0.7% 100%, 0 55%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
 @media (hover: hover) {
@@ -272,8 +349,22 @@ a:focus-visible > .book .book-body {
   }
 }
 
-.row-sweep:focus-within::before {
+/* Keyboard only, so a row does not stay marked after a tap on a phone */
+.row-sweep:has(:focus-visible)::before {
   transform: none;
+}
+
+.row-sweep .dot {
+  background: #ffc93c;
+  color: #0a1430;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+@media (hover: hover) {
+  .row-sweep:hover .dot {
+    background: #0a1430;
+    color: #fff;
+  }
 }
 
 /* ---------- Teaching series panels ---------- */
@@ -320,8 +411,12 @@ a:focus-visible > .book .book-body {
    phone or computer for less motion. ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  .stage-rays {
-    animation: turn 140s linear infinite;
+  .blue-light {
+    animation: breathe 11s ease-in-out infinite alternate;
+  }
+
+  .stage-word .mark::before {
+    animation: draw 0.8s 0.45s cubic-bezier(0.2, 0.9, 0.2, 1) both;
   }
 
   .stage-word > span {
@@ -335,10 +430,6 @@ a:focus-visible > .book .book-body {
 
   .stage-foot {
     animation: arrive 0.9s 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .stage-lights {
-    animation: lights 26s ease-in-out infinite alternate;
   }
 
   .link:hover::after {
@@ -358,11 +449,18 @@ a:focus-visible > .book .book-body {
   }
 
   @supports (animation-timeline: view()) {
-    /* Headlines open out as they come up the screen */
-    .opens {
-      animation: opens linear both;
+    /* The highlighter is drawn as the words come up the screen */
+    .draws .mark::before {
+      animation: draw linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 42%;
+      animation-range: entry 60% cover 40%;
+    }
+
+    .line-in {
+      transform-origin: left;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
     }
 
     /* Words light up one after the other */
@@ -394,15 +492,18 @@ a:focus-visible > .book .book-body {
   height: 100%;
 }
 
-@keyframes turn {
+@keyframes breathe {
+  from {
+    transform: translate(-3%, 2%) scale(0.94);
+  }
   to {
-    transform: rotate(360deg);
+    transform: translate(4%, -3%) scale(1.08);
   }
 }
 
 @keyframes open-word {
   from {
-    font-stretch: 75%;
+    transform: translateY(18%);
     opacity: 0;
   }
 }
@@ -418,15 +519,6 @@ a:focus-visible > .book .book-body {
   from {
     transform: translateX(-2.5rem);
     opacity: 0;
-  }
-}
-
-@keyframes lights {
-  from {
-    transform: scale(1.25) translate(-6%, 4%);
-  }
-  to {
-    transform: scale(1.5) translate(7%, -5%) rotate(7deg);
   }
 }
 
@@ -456,17 +548,10 @@ a:focus-visible > .book .book-body {
 
 @keyframes pulse {
   from {
-    box-shadow: 0 0 0 0 rgba(228, 177, 74, 0.6);
+    box-shadow: 0 0 0 0 rgba(255, 201, 60, 0.6);
   }
   to {
-    box-shadow: 0 0 0 2.2rem rgba(228, 177, 74, 0);
-  }
-}
-
-@keyframes opens {
-  from {
-    font-stretch: 75%;
-    letter-spacing: -0.06em;
+    box-shadow: 0 0 0 2.2rem rgba(255, 201, 60, 0);
   }
 }
 
@@ -478,10 +563,10 @@ a:focus-visible > .book .book-body {
 
 @keyframes unsheathe {
   from {
-    clip-path: polygon(0 38%, 62% 38%, 74% 50%, 62% 62%, 0 62%);
+    clip-path: polygon(0 34%, 70% 30%, 71% 50%, 70% 68%, 0 70%, 0 50%);
   }
   to {
-    clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%, 0 50%);
   }
 }
 
@@ -523,27 +608,33 @@ a:focus-visible > .book .book-body {
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
-  background: #171226;
+  background: #0a1430;
   color: #fff;
   padding: 0.75rem 1.25rem;
 }
 
 /* ---------- Site header ---------- */
 
+.site-head {
+  color: #0a1430;
+}
+
 .site-head .logo-light {
   opacity: 0;
 }
 
-.site-head {
-  color: #171226;
-}
-
 .site-head[data-mode='solid'] {
-  background: #fff;
+  background: #f6f6f3;
+  box-shadow: 0 1px 0 rgba(10, 20, 48, 0.14);
 }
 
 .site-head .head-give {
-  --btn: #7b3a6e;
+  --btn: #ffc93c;
+  color: #0a1430;
+}
+
+[data-head='sun'] .site-head[data-mode='on-stage'] .head-give {
+  --btn: #0a1430;
   color: #fff;
 }
 
@@ -562,61 +653,39 @@ a:focus-visible > .book .book-body {
   opacity: 0;
 }
 
-[data-head='light'] .site-head[data-mode='on-stage'] .head-give,
-.site-head[data-mode='over-menu'] .head-give {
-  --btn: #e4b14a;
-  color: #171226;
-}
-
 .menu-word {
-  font-size: clamp(2.3rem, min(7.4svh, 11vw), 6rem);
-  font-stretch: 85%;
-  transition: font-stretch 0.4s cubic-bezier(0.2, 0.9, 0.2, 1), color 0.2s;
+  font-size: clamp(2.6rem, min(8.4svh, 14vw), 6rem);
+  line-height: 0.98;
+  transition: color 0.2s, transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
 .menu-word:hover,
 .menu-word:focus-visible {
-  font-stretch: 125%;
-  color: #e4b14a;
+  color: #ffc93c;
+  transform: translateX(0.6rem);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .footer-mark {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(60%);
+@media (min-width: 1024px) {
+  .menu-word {
+    font-size: clamp(3rem, 13svh, 7.5rem);
   }
 }
 
 /* Message titles that move past on Home */
 .title-drift {
-  font-size: clamp(2.4rem, 6.2vw, 6.2rem);
-  font-stretch: 100%;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  transition: color 0.2s;
+  font-size: clamp(1.8rem, 3.5vw, 3.3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-.title-drift:hover,
-.title-drift:focus-visible {
-  color: #7b3a6e;
+.title-drift .mark::before {
+  transform: scaleX(0);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
-.detail-title {
-  font-size: clamp(2.8rem, 9vw, 10rem);
-  font-stretch: 112%;
-  line-height: 0.92;
-  letter-spacing: -0.05em;
-  text-wrap: balance;
-  overflow-wrap: break-word;
+.title-drift:hover .mark::before,
+.title-drift:focus-visible .mark::before {
+  transform: none;
 }
 
 /* Covers of different shapes on the Books page stay inside their column */
@@ -640,12 +709,36 @@ a:focus-visible > .book .book-body {
 
 @media (min-width: 1024px) {
   .shelf-book .book-body img {
-    max-height: 24rem;
+    max-height: 19rem;
   }
 }
 
-@media (min-width: 1024px) {
-  .menu-word {
-    font-size: clamp(3rem, 12svh, 7.25rem);
-  }
+
+/* ---------- Messages list ---------- */
+
+.msg-title {
+  font-size: clamp(1.18rem, 1.45vw, 1.4rem);
+  line-height: 1.22;
+  letter-spacing: -0.008em;
+}
+
+.search-box input::-webkit-search-cancel-button {
+  height: 1.1rem;
+  width: 1.1rem;
+  cursor: pointer;
+}
+
+.search-box:focus-within {
+  box-shadow: 0 0 0 3px #ffc93c;
+}
+
+.search-box input:focus-visible {
+  outline: none;
+}
+
+.detail-title {
+  font-size: clamp(3rem, 7.2vw, 7rem);
+  line-height: 0.92;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }

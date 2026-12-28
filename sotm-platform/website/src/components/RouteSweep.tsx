@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
-/** A blade in the ministry colours that crosses the screen between pages. */
+/** A highlighter stroke that crosses the screen between pages. */
 export default function RouteSweep() {
   const { pathname } = useLocation()
   const first = useRef(pathname)
@@ -22,12 +22,12 @@ export default function RouteSweep() {
       onAnimationEnd={() => setRun(0)}
     >
       <div
-        className="sweep absolute inset-y-0 -left-[24vw] right-0 bg-gold-bright"
-        style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%, 24vw 50%)' }}
+        className="sweep absolute inset-y-0 -left-[24vw] right-0 bg-sharp"
+        style={{ clipPath: 'polygon(3vw 0, 100% 0, 100% 100%, 5vw 100%, 0 55%)' }}
       />
       <div
-        className="sweep absolute inset-y-0 -left-[24vw] right-0 bg-plum"
-        style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%, 24vw 50%)', animationDuration: '0.62s' }}
+        className="sweep absolute inset-y-0 -left-[24vw] right-0 bg-sun"
+        style={{ clipPath: 'polygon(3vw 0, 100% 0, 100% 100%, 5vw 100%, 0 55%)', animationDuration: '0.62s' }}
       />
     </div>
   )

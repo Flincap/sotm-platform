@@ -80,8 +80,8 @@ export default function Header() {
       </a>
       <div className="gutter relative z-10 flex h-[4.75rem] items-center justify-between gap-6">
         <Link to="/" className="relative block h-11 w-[6.75rem] shrink-0" aria-label={`${SITE_NAME} home`}>
-          <img src="/images/logo.png" alt="" width={109} height={44} className="logo-dark absolute inset-0 h-11 w-auto" />
-          <img src="/images/logo-light.png" alt="" width={109} height={44} className="logo-light absolute inset-0 h-11 w-auto" />
+          <img src="/images/sotm-mark-black.png" alt="" width={109} height={44} className="logo-dark absolute inset-0 h-11 w-auto" />
+          <img src="/images/sotm-mark-white.png" alt="" width={109} height={44} className="logo-light absolute inset-0 h-11 w-auto" />
         </Link>
 
         <div className="flex items-center gap-5 lg:gap-8">
@@ -98,7 +98,7 @@ export default function Header() {
               ))}
             </nav>
           )}
-          <Link to="/give" className="head-give btn !min-h-[2.75rem] !py-2 !pl-5 !pr-8">
+          <Link to="/give" className="head-give btn !min-h-[2.75rem] !py-2 !px-5">
             Give
           </Link>
           <button
@@ -127,7 +127,7 @@ export default function Header() {
         <nav
           id="site-menu"
           aria-label="All pages"
-          className="menu-in fixed inset-0 h-[100dvh] overflow-y-auto overflow-x-hidden bg-plum text-white"
+          className="menu-in fixed inset-0 h-[100dvh] overflow-y-auto overflow-x-hidden look-navy"
         >
           <ul className="gutter flex min-h-full flex-col justify-center pb-8 pt-24 lg:grid lg:grid-cols-2 lg:content-center lg:gap-x-10">
             {[...NAV, ...MORE].map((item) => (
@@ -135,7 +135,7 @@ export default function Header() {
                 <NavLink
                   to={item.to}
                   className={({ isActive }) =>
-                    `menu-word block py-1 font-extrabold leading-[1.02] tracking-[-0.045em] ${isActive ? 'text-gold-bright' : ''}`
+                    `menu-word block py-0.5 font-bebas uppercase tracking-[-0.045em] ${isActive ? 'text-sun' : ''}`
                   }
                 >
                   {item.label}

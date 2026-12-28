@@ -1,74 +1,103 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
-import type { PhotoName } from '../data'
+import Marked from './Mark'
+import { fillLine } from '../lib/fillLine'
 
 export type CutoutName =
-  | 'segun-and-funke-obadje'
+  | 'segun-and-funke-2027'
   | 'portrait-arms-folded'
   | 'standing-navy'
   | 'desk-smiling'
   | 'portrait-grey-suit'
-  | 'preaching-open-hand'
-  | 'preaching-with-notes'
+  | 'preaching-open-bible'
+  | 'grey-suit-looking-left'
+  | 'navy-hand-on-chin'
+  | 'bw-hand-on-chin'
+  | 'bw-standing-smile'
 
-const TONES = {
-  steel: { bg: '#bccad4', text: 'text-ink', word: 'text-plum', head: 'dark', ray: 0.5 },
-  gold: { bg: '#dca63d', text: 'text-ink', word: 'text-ink', head: 'dark', ray: 0.26 },
-  plum: { bg: '#7b3a6e', text: 'text-white', word: 'text-gold-bright', head: 'light', ray: 0.13 },
-  ink: { bg: '#171226', text: 'text-white', word: 'text-white', head: 'light', ray: 0.07 },
+/* The looks in the brand guide. Black and white photos go with `page` only. */
+const LOOKS = {
+  navy: { section: 'look-navy', word: 'word-navy', head: 'light', fade: '#0A1430' },
+  page: { section: 'look-page', word: 'word-page', head: 'dark', fade: '#F6F6F3' },
+  blue: { section: 'look-blue', word: 'word-stretch', head: 'light', fade: '#2A35FF' },
+  sun: { section: 'look-sun', word: 'word-stretch text-sharp', head: 'sun', fade: '#FFC93C' },
 } as const
 
 interface StageProps {
-  /** The giant words. More than one line on phones if `phoneLines` is given. */
-  title: string
+  /** The big words, one string for each line. *Stars* mark the key words. */
+  lines: string[]
   phoneLines?: string[]
-  tone: keyof typeof TONES
+  look: keyof typeof LOOKS
   lede?: ReactNode
-  /** A cut-out person who stands in front of the words */
   cutout?: { name: CutoutName; alt: string; at?: string }
-  /** A photo to blur into moving stage lights behind everything */
-  lights?: PhotoName
-  home?: boolean
+  /** home: nearly a full screen. compact: short, so what follows shows at once. */
+  size?: 'home' | 'page' | 'compact' | 'books'
   children?: ReactNode
 }
 
-/** The opening of every page: giant words, a person standing in front of them
-    and slow light behind. The words are measured so they always fill the
-    screen, and the person is sized from where the words end. */
-export default function Stage({ title, phoneLines, tone, lede, cutout, lights, home = false, children }: StageProps) {
+const plain = (lines: string[]) => lines.join(' ').replace(/\*/g, '')
+
+/** The opening of every page: big words with him standing in front. The words
+    are measured to fit the screen, and he is sized from where they end, so
+    letters never cover his face. */
+export default function Stage({ lines, phoneLines, look, lede, cutout, size = 'page', children }: StageProps) {
   const root = useRef<HTMLElement>(null)
   const word = useRef<HTMLHeadingElement>(null)
-  const ruler = useRef<HTMLSpanElement>(null)
-  const t = TONES[tone]
+  const l = LOOKS[look]
+  const stretch = look === 'blue' || look === 'sun'
+  const place = cutout?.at ?? '66%'
+  const hasCutout = Boolean(cutout)
+  const key = `${lines.join('|')}#${phoneLines?.join('|') ?? ''}`
 
   // The menu sits on top of this section, so tell it which colour to use.
   useLayoutEffect(() => {
-    document.documentElement.dataset.head = t.head
-  }, [t.head])
+    document.documentElement.dataset.head = l.head
+  }, [l.head])
 
   useLayoutEffect(() => {
+    const section = root.current
+    const heading = word.current
+    if (!section || !heading) return
     const fit = () => {
-      const section = root.current
-      const heading = word.current
-      const measure = ruler.current
-      if (!section || !heading || !measure) return
-      const phone = window.innerWidth < 768 && phoneLines
-      const lines = phone ? phoneLines.length : 1
-      const longest = Math.max(
-        ...Array.from(measure.children)
-          .filter((c) => (phone ? c.className === 'p' : c.className === 'w'))
-          .map((c) => (c as HTMLElement).getBoundingClientRect().width),
-      )
-      if (!longest) return
-      const size = Math.min((heading.clientWidth / longest) * 100 * 0.985, (section.clientHeight * 0.4) / lines)
-      heading.style.fontSize = `${size}px`
-      const bottom = heading.offsetTop + size * 0.84 * lines
-      section.style.setProperty('--person', `${section.clientHeight - bottom + size * 0.36}px`)
+      const h = section.clientHeight
+      const wide = window.innerWidth >= 1024
+      const beside = size === 'compact' && !wide
+      const set = Array.from(heading.children).find((c) => (c as HTMLElement).offsetParent !== null) as HTMLElement
+      if (!set) return
+      const rows = Array.from(set.children).map((r) => r.firstElementChild as HTMLElement)
+      // Home and the stretched words use the full width. Elsewhere on wide
+      // screens the words take the left side and he stands tall on the right.
+      const left = wide && !stretch && size !== 'home'
+      const room = heading.clientWidth * (beside ? 0.68 : left ? 0.62 : 1)
+      const tall = (h * (wide ? (stretch && hasCutout ? 0.36 : 0.42) : size === 'home' ? 0.34 : rows.length > 1 ? 0.34 : 0.24)) / rows.length
+      let end = 0
+      if (stretch) {
+        rows.forEach((row) => fillLine(row, room, Math.min(tall / 0.84, room * 0.42)))
+        end = room
+      } else {
+        rows.forEach((row) => (row.style.fontSize = '100px'))
+        const longest = Math.max(...rows.map((row) => row.getBoundingClientRect().width))
+        const limit = look === 'page' ? tall / 1.02 : tall / 0.86
+        const fontSize = Math.min((room / longest) * 100 * 0.995, limit)
+        rows.forEach((row) => (row.style.fontSize = `${fontSize}px`))
+        end = (longest / 100) * fontSize
+      }
+      const bottom = heading.offsetTop + set.offsetHeight
+      const letter = parseFloat(rows[rows.length - 1].style.fontSize)
+      let person = h - bottom + letter * (stretch ? 0.38 : 0.12)
+      // A short word leaves room beside it, so he can stand tall there.
+      const roomy = wide && heading.offsetLeft + end < window.innerWidth * 0.8 - h * 0.3
+      if (roomy) person = Math.max(person, h * 0.84)
+      if (beside) person = h * 0.68
+      section.style.setProperty('--person', `${person}px`)
+      section.style.setProperty('--at', roomy ? '80%' : place)
+      section.style.setProperty('--at-phone', beside ? '82%' : '50%')
+      section.style.setProperty('--light', wide ? (roomy ? '80%' : place) : beside ? '82%' : '50%')
     }
     fit()
     void document.fonts?.ready.then(fit)
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
-  }, [title, phoneLines])
+  }, [key, look, stretch, place, size, hasCutout])
 
   // Depth: words and person move by different amounts with the pointer and scroll.
   useEffect(() => {
@@ -76,11 +105,9 @@ export default function Stage({ title, phoneLines, tone, lede, cutout, lights, h
     if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let raf = 0
     let mx = 0
-    let my = 0
     const paint = () => {
       raf = 0
       section.style.setProperty('--mx', mx.toFixed(3))
-      section.style.setProperty('--my', my.toFixed(3))
       section.style.setProperty('--sy', String(Math.min(window.scrollY, section.clientHeight)))
     }
     const queue = () => {
@@ -89,7 +116,6 @@ export default function Stage({ title, phoneLines, tone, lede, cutout, lights, h
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
       mx = (e.clientX / window.innerWidth) * 2 - 1
-      my = (e.clientY / window.innerHeight) * 2 - 1
       queue()
     }
     section.addEventListener('pointermove', move)
@@ -101,55 +127,37 @@ export default function Stage({ title, phoneLines, tone, lede, cutout, lights, h
     }
   }, [])
 
+  const draw = (set: string[], className: string) => (
+    <span aria-hidden="true" className={className}>
+      {set.map((line) => (
+        <span key={line} className="block whitespace-nowrap">
+          <span className="inline-block">
+            <Marked text={line} as={look === 'page' ? 'mark' : 'yellow'} />
+          </span>
+        </span>
+      ))}
+    </span>
+  )
+
   return (
     <section
       ref={root}
-      className={`stage relative isolate flex flex-col overflow-hidden ${home ? 'stage-home' : ''} ${t.text}`}
-      style={{ background: t.bg, ['--ray' as string]: t.ray, ['--at' as string]: cutout?.at }}
+      className={`stage relative isolate flex flex-col overflow-hidden ${size === 'page' ? '' : `stage-${size}`} ${l.section}`}
     >
-      {lights ? (
+      {look === 'navy' && (
         <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-          <img src={`/images/photos/${lights}-800.webp`} alt="" className="stage-lights" />
-          <span className="absolute inset-0 bg-gradient-to-r from-ink via-ink/45 to-ink/25" />
-          <span className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ink/80 to-transparent" />
-        </div>
-      ) : (
-        <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-          <div className="stage-rays" />
+          <div className="blue-light" />
         </div>
       )}
+      {look === 'page' && (
+        <span aria-hidden="true" className="absolute inset-x-5 top-[4.75rem] h-[2px] bg-navy sm:inset-x-8 lg:inset-x-14" />
+      )}
 
-      <div className="gutter relative pt-24 sm:pt-28">
-        <h1 ref={word} className={`stage-word whitespace-nowrap ${t.word}`} aria-label={title}>
-          {phoneLines && (
-            <span aria-hidden="true" className="block md:hidden">
-              {phoneLines.map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
-              ))}
-            </span>
-          )}
-          <span aria-hidden="true" className={phoneLines ? 'hidden md:block' : 'block'}>
-            {title}
-          </span>
+      <div className="gutter relative pt-[5.75rem]">
+        <h1 ref={word} className={`stage-word ${l.word}`} aria-label={plain(lines)}>
+          {phoneLines && draw(phoneLines, 'block md:hidden')}
+          {draw(lines, phoneLines ? 'hidden md:block' : 'block')}
         </h1>
-        {/* Never seen: used to measure how wide the words are */}
-        <span
-          ref={ruler}
-          aria-hidden="true"
-          className="stage-word pointer-events-none invisible absolute left-0 top-0 h-0 overflow-hidden whitespace-nowrap"
-          style={{ fontSize: 100, transform: 'none' }}
-        >
-          <i className="w" style={{ fontStyle: 'normal', display: 'inline-block', animation: 'none' }}>
-            {title}
-          </i>
-          {phoneLines?.map((line) => (
-            <i key={line} className="p" style={{ fontStyle: 'normal', display: 'inline-block', animation: 'none' }}>
-              {line}
-            </i>
-          ))}
-        </span>
       </div>
 
       {cutout && (
@@ -165,19 +173,24 @@ export default function Stage({ title, phoneLines, tone, lede, cutout, lights, h
           </div>
         </div>
       )}
-      {cutout && (
+      {cutout && size !== 'compact' && (
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[52%] lg:hidden"
-          style={{ background: `linear-gradient(to top, ${t.bg} 34%, transparent)` }}
+          className={`absolute inset-x-0 bottom-0 ${look === 'navy' ? 'h-[46%] lg:h-[34%]' : 'h-[38%] lg:hidden'}`}
+          style={{ background: `linear-gradient(to top, ${l.fade} 32%, transparent)` }}
         />
       )}
 
       {(lede || children) && (
-        <div className="stage-foot gutter relative mt-auto pb-10 pt-[46svh] lg:max-w-[46%] lg:pb-16 lg:pt-16">
+        <div
+          className={`stage-foot gutter relative mt-auto ${size === 'home' ? 'pt-[40svh]' : 'pt-[25svh]'} ${look === 'navy' ? 'pb-12 lg:pb-16' : 'pb-7 lg:pb-12'} lg:max-w-[48%] lg:pt-10`}
+        >
           {lede && <p className="lede max-w-md font-semibold">{lede}</p>}
-          {children && <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">{children}</div>}
+          {children && <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-4">{children}</div>}
         </div>
+      )}
+      {look === 'navy' && (
+        <span aria-hidden="true" className="absolute inset-x-5 bottom-5 h-[2px] bg-sun sm:inset-x-8 lg:inset-x-14 lg:bottom-7" />
       )}
     </section>
   )

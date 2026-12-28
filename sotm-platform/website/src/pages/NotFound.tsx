@@ -6,8 +6,10 @@ export default function NotFound() {
   return (
     <>
       <Seo title="Page not found" description="The page you were looking for does not exist." />
-      <Stage title="Not here" tone="plum" lede="The link may have changed. Go home or find a message.">
-        <Link to="/" className="btn-gold">
+      <Stage
+        look="navy" lines={['Not *here*']} lede="The link may have changed. Go home or find a message."
+      >
+        <Link to="/" className="btn-sun">
           Go home
         </Link>
         <Link to="/messages" className="link">

@@ -122,6 +122,7 @@ export type PhotoName =
   | 'standing-navy'
   | 'portrait-close'
   | 'portrait-grey-suit'
+  | 'bw-at-desk'
 
 /* ---------- Socials (icons stay hidden until a URL is pasted in) ---------- */
 
@@ -581,7 +582,7 @@ export const PLATFORMS: Platform[] = [
     name: 'Apostolic & Prophetic Visits',
     category: 'Outreach',
     description:
-      'Apostle Segun and Pastor Funke Obadje minister in churches, conferences and gatherings across Nigeria and the nations. Invite SOTM to your location through the Contact page.',
+      'Apostle Segun Obadje and Pastor Funke Obadje minister in churches, conferences and gatherings across Nigeria and the nations. Invite SOTM to your location through the Contact page.',
   },
   {
     name: 'Faith Seminar & Healing School',

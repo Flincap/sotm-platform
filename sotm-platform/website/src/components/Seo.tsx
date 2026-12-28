@@ -19,7 +19,7 @@ function setMeta(attr: 'name' | 'property', key: string, content: string) {
   el.setAttribute('content', content)
 }
 
-export default function Seo({ title, description, image = '/images/share.jpg' }: SeoProps) {
+export default function Seo({ title, description, image = '/images/share-2027.jpg' }: SeoProps) {
   const { pathname } = useLocation()
 
   useEffect(() => {

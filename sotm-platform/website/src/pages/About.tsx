@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import Lit from '../components/Lit'
+import Marked from '../components/Mark'
 import Nations from '../components/Nations'
 import Photo from '../components/Photo'
 import Seo from '../components/Seo'
@@ -13,11 +14,11 @@ const BEGINNING = [
   { when: '18 February 2007', what: 'God\u2019s Love Tabernacle began in a small room in Ile-Ife with about seven people.' },
 ]
 
-/** First paragraph always shows. The rest opens with one tap. */
+/** First paragraph always shows. The rest with one tap. */
 function Biography({ name, first, children }: { name: string; first: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="font-serif text-xl leading-relaxed">
+    <div className="font-news text-lg leading-relaxed lg:text-xl">
       {first}
       <div className="fold" data-open={open} id={`bio-${name}`}>
         <div className="space-y-5 [&>p:first-child]:pt-5">{children}</div>
@@ -27,7 +28,7 @@ function Biography({ name, first, children }: { name: string; first: ReactNode; 
         aria-expanded={open}
         aria-controls={`bio-${name}`}
         onClick={() => setOpen((v) => !v)}
-        className="link mt-7 text-plum"
+        className="link mt-7 text-navy"
       >
         {open ? 'Show less' : 'Read the full story'}
       </button>
@@ -44,28 +45,30 @@ export default function About() {
       />
 
       <Stage
-        title="About us"
-        tone="steel"
-        cutout={{ name: 'portrait-grey-suit', alt: 'Apostle Segun Obadje', at: '68%' }}
+        look="page"
+        lines={['About *SOTM*']}
+        cutout={{ name: 'bw-standing-smile', alt: 'Apostle Segun Obadje', at: '74%' }}
         lede="The teaching ministry of Apostle Segun Obadje and Pastor Funke Obadje."
       />
 
-      <section className="gutter bg-white py-20 lg:py-32">
-        <Lit className="h-mid max-w-6xl !leading-[1.12]">
+      <section className="gutter look-page pb-12 pt-4 lg:pt-6">
+        <Lit className="h-mid max-w-6xl">
           For well over two decades we have been involved in the active and aggressive preaching of the glorious Gospel of Christ, across Nigeria and beyond its shores.
         </Lit>
-        <p className="mt-10 max-w-3xl font-serif text-xl leading-relaxed">
+        <p className="mt-7 max-w-3xl font-news text-lg leading-relaxed lg:text-xl">
           Above all, our joy as a ministry is to see souls won into the Kingdom of God and to see God&rsquo;s precious
           people established in the knowledge of His Word.
         </p>
       </section>
 
       {/* The beginning */}
-      <section className="overflow-hidden bg-plum py-20 text-white lg:py-28">
-        <h2 className="gutter h-big opens origin-left text-gold-bright">How it began</h2>
-        <ol className="gutter mt-14 space-y-14 lg:space-y-20">
+      <section className="overflow-hidden look-navy py-12 lg:py-16">
+        <h2 className="gutter h-big">
+          How it <span className="text-sun">began</span>
+        </h2>
+        <ol className="gutter mt-8 space-y-8">
           {BEGINNING.map((step, i) => (
-            <li key={step.when} className="lg:ml-[calc(var(--i)*16vw)] lg:max-w-[44rem]" style={{ ['--i' as string]: i }}>
+            <li key={step.when} className="lg:ml-[calc(var(--i)*12vw)] lg:max-w-[44rem]" style={{ ['--i' as string]: i }}>
               <p className="h-mid">{step.when}</p>
               <p className="lede mt-3 text-white/90">{step.what}</p>
             </li>
@@ -73,17 +76,17 @@ export default function About() {
         </ol>
       </section>
 
-      <section className="grid bg-parchment lg:grid-cols-2" aria-labelledby="president">
-        <div className="unsheathe relative h-[115vw] overflow-hidden lg:h-auto lg:min-h-[100svh]">
+      <section className="grid look-page lg:grid-cols-2" aria-labelledby="president">
+        <div className="unsheathe relative h-[96vw] overflow-hidden lg:h-auto lg:min-h-[40rem]">
           <Photo
-            name="desk-thinking"
-            alt="Apostle Segun Obadje, President of Segun Obadje Teaching Ministries"
-            className="drift-up absolute inset-0 h-[118%] w-full object-cover object-[50%_30%]"
+            name="bw-at-desk"
+            alt="Apostle Segun Obadje writing at his desk"
+            className="drift-up absolute inset-0 h-[118%] w-full object-cover object-[50%_70%]"
           />
         </div>
-        <div className="gutter flex flex-col justify-center py-16 lg:py-24">
-          <h2 id="president" className="h-big opens mb-8 origin-left !text-[clamp(2.4rem,4.6vw,5rem)]">
-            Apostle Segun Obadje
+        <div className="gutter flex flex-col justify-center py-12 lg:py-16">
+          <h2 id="president" className="h-big draws mb-5">
+            Apostle <Marked text="*Segun Obadje*" />
           </h2>
           <Biography
             name="segun"
@@ -128,22 +131,19 @@ export default function About() {
         </div>
       </section>
 
-      <section className="grid bg-white lg:grid-cols-2" aria-labelledby="vice-president">
-        <div className="relative isolate flex items-end justify-center overflow-hidden bg-gold-bright pt-16 [--ray:0.4] lg:order-2 lg:min-h-[100svh]">
-          <div className="absolute inset-0 -z-10" aria-hidden="true">
-            <div className="stage-rays" />
-          </div>
+      <section className="grid look-page lg:grid-cols-2" aria-labelledby="vice-president">
+        <div className="relative isolate flex items-end justify-center overflow-hidden look-blue pt-10 lg:order-2 lg:min-h-[34rem]">
           <img
             src="/images/pastor-funke-obadje.webp"
             alt="Pastor Funke Obadje, Vice President of Segun Obadje Teaching Ministries"
             width={1000}
             height={1832}
             loading="lazy"
-            className="-mb-[30%] w-[78%] max-w-[34rem] lg:-mb-[24%]"
+            className="-mb-[30%] w-[78%] max-w-[26rem] lg:-mb-[24%]"
           />
         </div>
-        <div className="gutter flex flex-col justify-center py-16 lg:py-24">
-          <h2 id="vice-president" className="h-big opens mb-8 origin-left !text-[clamp(2.4rem,4.6vw,5rem)]">
+        <div className="gutter flex flex-col justify-center py-12 lg:py-16">
+          <h2 id="vice-president" className="h-big draws mb-5">
             Pastor (Dr.) Olufunke Obadje
           </h2>
           <Biography
@@ -185,25 +185,27 @@ export default function About() {
       </section>
 
       {/* Vision and mission */}
-      <section className="overflow-hidden bg-ink text-white">
-        <div className="gutter grid items-center gap-8 py-20 lg:grid-cols-[1.1fr_1fr] lg:py-28">
+      <section className="look-page overflow-hidden">
+        <div className="gutter grid items-center gap-8 py-12 lg:grid-cols-[1.1fr_1fr] lg:py-16">
           <div>
-            <h2 className="text-xl font-bold text-gold-bright">Our vision</h2>
-            <Lit className="h-mid mt-4 !text-[clamp(1.6rem,2.7vw,2.7rem)] !leading-[1.14]">{VISION}</Lit>
-            <p className="mt-4 text-white/80">{VISION_REF}</p>
-            <h2 className="mt-14 text-xl font-bold text-gold-bright">Our mission</h2>
-            <Lit className="h-mid mt-4 !text-[clamp(1.6rem,2.7vw,2.7rem)] !leading-[1.14]">{MISSION}</Lit>
-            <p className="mt-4 text-white/80">{MISSION_REF}</p>
+            <h2 className="font-bold">Our vision</h2>
+            <span aria-hidden="true" className="line-in mb-5 mt-3 block h-[2px] bg-navy" />
+            <Lit className="h-mid">{VISION}</Lit>
+            <p className="mt-4 font-semibold text-navy-mute">{VISION_REF}</p>
+            <h2 className="mt-9 font-bold">Our mission</h2>
+            <span aria-hidden="true" className="line-in mb-5 mt-3 block h-[2px] bg-navy" />
+            <Lit className="h-mid">{MISSION}</Lit>
+            <p className="mt-4 font-semibold text-navy-mute">{MISSION_REF}</p>
           </div>
-          <Nations />
+          <Nations className="mx-auto max-w-[32rem]" />
         </div>
       </section>
 
-      <section className="gutter flex flex-col items-start gap-8 bg-gold-bright py-16 text-ink lg:flex-row lg:items-center lg:justify-between">
+      <section className="gutter flex flex-col items-start gap-8 look-sun py-16 lg:flex-row lg:items-center lg:justify-between">
         <p className="h-mid max-w-4xl">
           Apostle Segun Obadje is the Set-Man of God&rsquo;s Love Tabernacle (GLT) International Church, Lekki.
         </p>
-        <a href={LINKS.glt} target="_blank" rel="noopener noreferrer" className="btn-ink shrink-0">
+        <a href={LINKS.glt} target="_blank" rel="noopener noreferrer" className="btn-navy shrink-0">
           Visit the GLT website
         </a>
       </section>
