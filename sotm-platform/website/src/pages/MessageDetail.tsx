@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import MessageRow from '../components/MessageRow'
 import Seo from '../components/Seo'
-import Eyebrow from '../components/Eyebrow'
-import Reveal from '../components/Reveal'
-import Placeholder from '../components/Placeholder'
 import {
   downloadMessage,
   fetchMessage,
@@ -14,6 +12,11 @@ import {
   type ApiMessage,
 } from '../lib/api'
 import { SITE_URL } from '../data'
+
+const FIGURES: Record<string, string | undefined> = {
+  'Apostle Segun Obadje': '/images/cutouts/preaching-with-notes-l.webp',
+  'Pastor Funke Obadje': '/images/pastor-funke-obadje.webp',
+}
 
 export default function MessageDetail() {
   const { id } = useParams()
@@ -26,6 +29,10 @@ export default function MessageDetail() {
   const [related, setRelated] = useState<ApiMessage[]>([])
   const [copied, setCopied] = useState(false)
   const [downloading, setDownloading] = useState(false)
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.head = 'light'
+  }, [])
 
   // Fetch (or refresh) the message for deep links and page reloads.
   useEffect(() => {
@@ -52,31 +59,26 @@ export default function MessageDetail() {
   useEffect(() => {
     const controller = new AbortController()
     fetchMessages(1, {}, { field: 'date', order: 'desc' }, controller.signal)
-      .then((res) => setRelated(res.data.filter((m) => m.id !== id).slice(0, 3)))
+      .then((res) => setRelated(res.data.filter((m) => m.id !== id).slice(0, 4)))
       .catch(() => undefined)
     return () => controller.abort()
   }, [id])
 
   if (loading && !message) {
     return (
-      <section className="bg-parchment">
-        <div className="container-site flex min-h-[50vh] items-center justify-center py-20">
-          <p className="font-display text-sm font-semibold text-ink-mute">Loading message…</p>
-        </div>
+      <section className="gutter flex min-h-[100svh] items-center bg-plum text-white">
+        <p className="h-mid animate-pulse">Loading message…</p>
       </section>
     )
   }
 
   if (!message) {
     return (
-      <section className="bg-parchment">
-        <div className="container-site flex min-h-[50vh] flex-col items-start justify-center py-20">
-          <Eyebrow>Message library</Eyebrow>
-          <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{error || 'Message not found.'}</h1>
-          <Link to="/messages" className="btn-ink mt-8">
-            Browse all messages
-          </Link>
-        </div>
+      <section className="gutter flex min-h-[100svh] flex-col items-start justify-center bg-plum text-white">
+        <h1 className="h-big max-w-5xl !text-[clamp(2.2rem,5vw,5rem)]">{error || 'Message not found.'}</h1>
+        <Link to="/messages" className="btn-gold mt-9">
+          See all messages
+        </Link>
       </section>
     )
   }
@@ -88,7 +90,7 @@ export default function MessageDetail() {
     ? message.seriesTitle
     : message.specialMeeting && message.specialMeetingName
       ? message.specialMeetingName
-      : message.category?.[0] || 'Message'
+      : ''
 
   const copyLink = async () => {
     try {
@@ -117,144 +119,103 @@ export default function MessageDetail() {
     }
   }
 
-  const shareBtn = 'btn border border-ink/20 bg-white px-4 py-2.5 text-xs text-ink hover:border-plum hover:text-plum'
+  const image = toDisplayImageUrl(message.imageUrl ?? undefined)
+
+  // The two hosts have their own photos. Guests get the plain page.
+  const figure = FIGURES[(message.speaker ?? '').trim()]
 
   return (
     <>
       <Seo title={message.title} description={message.description || `${message.title} by ${message.speaker}`} />
 
       <article>
-        <header className="bg-ink text-parchment">
-          <div className="container-site py-14 sm:py-16">
-            <Reveal>
-              <Link
-                to="/messages"
-                className="font-display text-sm font-semibold text-parchment/60 transition-colors hover:text-gold-bright"
-              >
-                ← All messages
-              </Link>
-            </Reveal>
-            <Reveal delay={1}>
-              <Eyebrow dark>{collection}</Eyebrow>
-              <h1 className="mt-4 max-w-3xl font-display text-3xl font-extrabold leading-[1.05] sm:text-5xl">
-                {message.title}
-              </h1>
-              <p className="mt-4 font-display text-sm font-semibold text-parchment/60">
+        <header className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-plum text-white">
+          {image ? (
+            <>
+              <img src={image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-plum-deep via-plum-deep/75 to-plum-deep/40" />
+            </>
+          ) : (
+            <div className="absolute inset-0 -z-10 [--ray:0.15]" aria-hidden="true">
+              <div className="stage-rays" />
+              {figure && <img src={figure} alt="" className="absolute bottom-0 right-[6%] hidden h-[86%] w-auto max-w-none lg:block" />}
+            </div>
+          )}
+          <div className={`gutter pb-12 pt-32 lg:pb-16 ${figure && !image ? 'lg:max-w-[64%]' : ''}`}>
+            <h1 className="detail-title font-extrabold">{message.title}</h1>
+            <div className="stage-foot">
+              <p className="lede mt-7 font-semibold">
                 {message.speaker}
-                {meta ? `, ${meta}` : ''}
+                {collection && <span className="block text-gold-bright">{collection}</span>}
               </p>
-            </Reveal>
+              {meta && <p className="mt-1 text-white/85">{meta}</p>}
+              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-5">
+                <button
+                  type="button"
+                  onClick={onDownload}
+                  disabled={downloading || !message.downloadUrl}
+                  className="btn-gold !min-h-[4rem] !pl-8 !pr-12 text-lg disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {downloading ? 'Starting download…' : 'Download message'}
+                </button>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link"
+                >
+                  Share on WhatsApp
+                </a>
+                <a
+                  href={`https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link"
+                >
+                  Post on X
+                </a>
+                <button type="button" onClick={copyLink} className="link">
+                  {copied ? 'Link copied' : 'Copy link'}
+                </button>
+                {'share' in navigator && (
+                  <button type="button" onClick={nativeShare} className="link">
+                    More
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </header>
 
-        <div className="bg-parchment">
-          <div className="container-site grid gap-12 py-14 lg:grid-cols-[1.6fr_1fr]">
-            <div>
-              <Reveal>
-                {message.imageUrl ? (
-                  <img src={toDisplayImageUrl(message.imageUrl)} alt="" className="aspect-video w-full rounded-sm object-cover" />
-                ) : (
-                  <Placeholder label="Message artwork" className="aspect-video w-full rounded-sm" />
-                )}
-              </Reveal>
-
-              <Reveal className="mt-8">
-                <div className="card flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="eyebrow">Listen anywhere</p>
-                    <p className="mt-2 text-lg">
-                      Download this message as audio and listen offline, on any device.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onDownload}
-                    disabled={downloading || !message.downloadUrl}
-                    className="btn-gold shrink-0 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {downloading ? 'Starting download…' : 'Download message'}
-                  </button>
-                </div>
-              </Reveal>
-
-              {message.description && (
-                <Reveal className="mt-10">
-                  <Eyebrow>About this message</Eyebrow>
-                  <p className="mt-4 text-lg text-ink/80">{message.description}</p>
-                </Reveal>
-              )}
-
-              {message.category?.length > 0 && (
-                <Reveal className="mt-10">
-                  <Eyebrow>Categories</Eyebrow>
-                  <ul className="mt-4 flex flex-wrap gap-2">
-                    {message.category.map((c) => (
-                      <li
-                        key={c}
-                        className="rounded-sm border border-ink/15 bg-white px-3 py-1.5 font-display text-xs font-semibold text-ink-mute"
-                      >
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                </Reveal>
-              )}
-            </div>
-
-            <aside>
-              <Reveal delay={1} className="card p-6">
-                <Eyebrow>Share this message</Eyebrow>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <button type="button" onClick={copyLink} className={shareBtn}>
-                    {copied ? 'Link copied ✓' : 'Copy link'}
-                  </button>
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={shareBtn}
-                  >
-                    WhatsApp
-                  </a>
-                  <a
-                    href={`https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={shareBtn}
-                  >
-                    Post on X
-                  </a>
-                  {'share' in navigator && (
-                    <button type="button" onClick={nativeShare} className={shareBtn}>
-                      More…
-                    </button>
-                  )}
-                </div>
-              </Reveal>
-
-              {related.length > 0 && (
-                <Reveal delay={2} className="mt-6">
-                  <div className="card p-6">
-                    <Eyebrow>Keep listening</Eyebrow>
-                    <ul className="mt-4 space-y-4">
-                      {related.map((m) => (
-                        <li key={m.id}>
-                          <Link to={`/messages/${m.id}`} state={{ message: m }} className="group block">
-                            <p className="font-bold leading-snug transition-colors group-hover:text-plum">{m.title}</p>
-                            <p className="mt-1 text-sm text-ink-mute">
-                              {m.speaker} · {formatDate(m.date)}
-                            </p>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </Reveal>
-              )}
-            </aside>
+        {(message.description || message.category?.length > 0) && (
+          <div className="gutter bg-white py-16 lg:py-24">
+            {message.description && (
+              <p className="max-w-3xl font-serif text-2xl leading-relaxed">{message.description}</p>
+            )}
+            {message.category?.length > 0 && (
+              <p className={`h-mid text-plum ${message.description ? 'mt-8' : ''}`}>{message.category.join(', ')}</p>
+            )}
           </div>
-        </div>
+        )}
       </article>
+
+      {related.length > 0 && (
+        <section className="bg-parchment py-16 lg:py-24">
+          <h2 className="gutter h-big opens origin-left">Keep listening</h2>
+          <ul className="mt-8">
+            {related.map((m) => (
+              <li key={m.id}>
+                <MessageRow message={m} />
+              </li>
+            ))}
+          </ul>
+          <div className="gutter mt-8">
+            <Link to="/messages" className="btn-ink">
+              See all messages
+            </Link>
+          </div>
+        </section>
+      )}
     </>
   )
 }

@@ -1,99 +1,141 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Link, useLocation } from 'react-router-dom'
-import { SITE_NAME, SITE_SHORT } from '../data'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { SITE_NAME } from '../data'
 
 const NAV = [
-  { to: '/about', label: 'About' },
-  { to: '/daily', label: 'Daily Word' },
   { to: '/messages', label: 'Messages' },
-  { to: '/platforms', label: 'Platforms' },
+  { to: '/daily', label: 'Daily Word' },
   { to: '/books', label: 'Books' },
   { to: '/events', label: 'Events' },
+  { to: '/about', label: 'About' },
+]
+
+const MORE = [
+  { to: '/platforms', label: 'Platforms' },
   { to: '/partner', label: 'Partner' },
   { to: '/contact', label: 'Contact' },
+  { to: '/give', label: 'Give' },
 ]
 
 export default function Header() {
   const [open, setOpen] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const [top, setTop] = useState(true)
   const { pathname } = useLocation()
+  const toggle = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setOpen(false)
+    setHidden(false)
   }, [pathname])
 
+  // Out of the way while reading down, back as soon as you scroll up.
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setTop(y < 40)
+      if (Math.abs(y - last) > 6) {
+        setHidden(y > last && y > 160)
+        last = y
+      }
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const main = document.getElementById('main')
+    const footer = document.querySelector('footer')
+    document.body.style.overflow = 'hidden'
+    main?.setAttribute('inert', '')
+    footer?.setAttribute('inert', '')
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      toggle.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = ''
+      main?.removeAttribute('inert')
+      footer?.removeAttribute('inert')
+      window.removeEventListener('keydown', onKey)
     }
   }, [open])
 
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `font-display text-[0.98rem] font-semibold transition-colors ${
-      isActive ? 'text-plum' : 'text-ink hover:text-plum'
-    }`
+  const mode = open ? 'over-menu' : top ? 'on-stage' : 'solid'
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/10 bg-white/95 backdrop-blur">
+    <header
+      data-mode={mode}
+      className={`site-head fixed inset-x-0 top-0 z-50 transition-transform duration-500 ${
+        hidden && !open ? '-translate-y-full focus-within:translate-y-0' : ''
+      }`}
+    >
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <div className="container-site flex h-[4.5rem] items-center justify-between gap-6">
-        <Link to="/" className="flex shrink-0 items-center gap-3" aria-label={`${SITE_NAME} home`}>
-          <img src="/images/logo.png" alt="" width={98} height={40} className="h-10 w-auto" />
-          <span className="sr-only">{SITE_SHORT}</span>
+      <div className="gutter relative z-10 flex h-[4.75rem] items-center justify-between gap-6">
+        <Link to="/" className="relative block h-11 w-[6.75rem] shrink-0" aria-label={`${SITE_NAME} home`}>
+          <img src="/images/logo.png" alt="" width={109} height={44} className="logo-dark absolute inset-0 h-11 w-auto" />
+          <img src="/images/logo-light.png" alt="" width={109} height={44} className="logo-light absolute inset-0 h-11 w-auto" />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} className={linkClass}>
-              {item.label}
-            </NavLink>
-          ))}
-          <NavLink to="/give" className="btn-gold !px-5 !py-2.5">
+        <div className="flex items-center gap-5 lg:gap-8">
+          {!open && (
+            <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+              {NAV.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) => `link !pb-1 ${isActive ? '' : 'after:scale-x-0 hover:after:scale-x-100'} after:transition-transform after:duration-300`}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
+          <Link to="/give" className="head-give btn !min-h-[2.75rem] !py-2 !pl-5 !pr-8">
             Give
-          </NavLink>
-        </nav>
-
-        <div className="flex items-center gap-3 lg:hidden">
-          <NavLink to="/give" className="btn-gold !px-4 !py-2 text-xs">
-            Give
-          </NavLink>
+          </Link>
           <button
+            ref={toggle}
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-sm border border-ink/20"
+            className="-mr-2 flex h-12 items-center gap-3 px-2 font-bold"
             aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-controls="site-menu"
             onClick={() => setOpen((v) => !v)}
           >
-            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-              {open ? (
-                <path d="M4 4l14 14M18 4L4 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              ) : (
-                <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              )}
-            </svg>
+            <span className="hidden sm:inline">{open ? 'Close' : 'Menu'}</span>
+            <span className="sr-only sm:hidden">{open ? 'Close menu' : 'Open menu'}</span>
+            <span aria-hidden="true" className="relative block h-4 w-8">
+              <span
+                className={`absolute left-0 h-[3px] w-8 bg-current transition-all duration-300 ${open ? 'top-[7px] rotate-45' : 'top-0.5'}`}
+              />
+              <span
+                className={`absolute right-0 h-[3px] bg-current transition-all duration-300 ${open ? 'top-[7px] w-8 -rotate-45' : 'top-[11px] w-5'}`}
+              />
+            </span>
           </button>
         </div>
       </div>
 
       {open && (
         <nav
-          id="mobile-nav"
-          aria-label="Main"
-          className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-ink/10 bg-white lg:hidden"
+          id="site-menu"
+          aria-label="All pages"
+          className="menu-in fixed inset-0 h-[100dvh] overflow-y-auto overflow-x-hidden bg-plum text-white"
         >
-          <ul className="container-site flex flex-col py-4">
-            {NAV.map((item) => (
+          <ul className="gutter flex min-h-full flex-col justify-center pb-8 pt-24 lg:grid lg:grid-cols-2 lg:content-center lg:gap-x-10">
+            {[...NAV, ...MORE].map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                 
                   className={({ isActive }) =>
-                    `block border-b border-ink/5 py-3.5 font-display text-lg font-semibold ${
-                      isActive ? 'text-plum' : 'text-ink'
-                    }`
+                    `menu-word block py-1 font-extrabold leading-[1.02] tracking-[-0.045em] ${isActive ? 'text-gold-bright' : ''}`
                   }
                 >
                   {item.label}

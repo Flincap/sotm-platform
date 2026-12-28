@@ -1,4 +1,4 @@
-@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/mona-sans/wdth.css';
 @import '@fontsource-variable/source-serif-4';
 
 @tailwind base;
@@ -7,99 +7,500 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-parchment font-serif text-ink antialiased;
-    font-optical-sizing: auto;
+    @apply overflow-x-clip bg-parchment font-display text-ink antialiased;
   }
 
-  /* Hard requirement: no orphaned words */
   h1,
   h2,
-  h3,
-  h4 {
-    @apply font-display;
+  h3 {
     text-wrap: balance;
   }
 
   p,
   li,
-  figcaption,
   blockquote {
     text-wrap: pretty;
   }
 
   ::selection {
-    @apply bg-gold/30 text-ink;
+    @apply bg-gold-bright text-ink;
   }
 
   :focus-visible {
     outline: 3px solid #c99938;
-    outline-offset: 3px;
-    border-radius: 2px;
+    outline-offset: 4px;
   }
 }
 
 @layer components {
-  .container-site {
-    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  .gutter {
+    @apply px-5 sm:px-8 lg:px-14;
   }
 
-  .eyebrow {
-    @apply font-display text-[0.95rem] font-semibold text-plum;
+  /* Big wide headline used on every section */
+  .h-big {
+    @apply font-display font-extrabold;
+    font-size: clamp(2.7rem, 7.6vw, 7.5rem);
+    font-stretch: 118%;
+    line-height: 0.94;
+    letter-spacing: -0.045em;
   }
 
-  .eyebrow-dark {
-    @apply font-display text-[0.95rem] font-semibold text-gold-bright;
+  .h-mid {
+    @apply font-display font-extrabold;
+    font-size: clamp(1.7rem, 3.4vw, 3.25rem);
+    font-stretch: 112%;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
   }
 
-  /* Signature device: the blade rule, a line that tapers to a sword point,
-     echoing the sword in the SOTM mark. Used under eyebrows site-wide. */
-  .blade {
-    @apply mt-2 block h-[3px] w-16;
-    background: linear-gradient(90deg, currentColor 0%, currentColor 78%, transparent 100%);
-    clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
-    color: #c99938;
+  .lede {
+    font-size: clamp(1.1rem, 1.45vw, 1.4rem);
+    line-height: 1.45;
   }
 
+  /* Button cut to a sword point, from the sword in the SOTM mark. The shape is
+     on a layer behind the words, so the keyboard focus ring is never clipped. */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm px-6 py-3 font-display text-[0.98rem] font-semibold transition-colors duration-200;
+    @apply relative isolate inline-flex min-h-[3.25rem] items-center justify-center gap-3 whitespace-nowrap py-3 pl-6 pr-10 font-display text-[1.02rem] font-bold;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--btn);
+    clip-path: polygon(0 0, calc(100% - 1.3rem) 0, 100% 50%, calc(100% - 1.3rem) 100%, 0 100%);
+    transition: right 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), background-color 0.2s;
+  }
+
+  .btn:hover::before {
+    right: -0.8rem;
   }
 
   .btn-gold {
-    @apply btn bg-gold text-ink hover:bg-gold-bright;
+    @apply btn text-ink;
+    --btn: #e4b14a;
   }
 
   .btn-ink {
-    @apply btn bg-ink text-parchment hover:bg-ink-soft;
+    @apply btn text-white;
+    --btn: #171226;
   }
 
-  .btn-outline {
-    @apply btn border-2 border-ink text-ink hover:bg-ink hover:text-parchment;
+  .btn-plum {
+    @apply btn text-white;
+    --btn: #7b3a6e;
   }
 
-  .btn-outline-light {
-    @apply btn border-2 border-parchment/70 text-parchment hover:border-gold-bright hover:text-gold-bright;
+  .btn-white {
+    @apply btn text-ink;
+    --btn: #ffffff;
   }
 
-  .card {
-    @apply rounded-sm border border-ink/10 bg-white shadow-[0_1px_0_rgba(23,18,38,0.06)];
+  /* Text link with a blade underneath that draws itself again on hover */
+  .link {
+    @apply relative inline-block pb-1.5 font-display text-[1.02rem] font-bold;
   }
 
-  .placeholder-media {
-    @apply flex items-center justify-center border-2 border-dashed border-ink/25 bg-ink/[0.04] font-display text-xs font-semibold text-ink-mute;
+  .link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: currentColor;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%);
+    transform-origin: left;
+  }
+
+  .no-bar {
+    scrollbar-width: none;
+  }
+
+  .no-bar::-webkit-scrollbar {
+    display: none;
   }
 }
 
-/* Reveal is kept as a plain wrapper: content is always visible, so nothing
-   waits on JavaScript or scrolling on a slow phone. */
+/* ---------- Stage: people standing in front of giant words ---------- */
+
+.stage {
+  --mx: 0;
+  --my: 0;
+  --sy: 0;
+  min-height: min(88svh, 58rem);
+}
+
+.stage-home {
+  min-height: max(100svh, 38rem);
+}
+
+.stage-word {
+  font-stretch: 125%;
+  font-weight: 850;
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  transform: translate3d(calc(var(--mx) * -14px), calc(var(--sy) * 0.42px), 0);
+}
+
+.stage-person {
+  bottom: 0;
+  height: var(--person, 78%);
+  left: 50%;
+  transform: translate3d(calc(-50% + var(--mx) * 16px), 0, 0);
+}
+
+.stage-person img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+@media (min-width: 1024px) {
+  .stage-person {
+    left: var(--at, 66%);
+  }
+}
+
+.stage-rays {
+  position: absolute;
+  left: 60%;
+  top: 38%;
+  width: 190vmax;
+  height: 190vmax;
+  margin: -95vmax 0 0 -95vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, var(--ray, 0.34)) 7deg,
+    rgba(255, 255, 255, 0) 15deg,
+    rgba(255, 255, 255, 0) 24deg
+  );
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.5) 32%, transparent 72%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.5) 32%, transparent 72%);
+}
+
+.stage-lights {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  filter: blur(26px) saturate(1.3) hue-rotate(38deg);
+  transform: scale(1.3);
+}
+
+/* ---------- Books that stand up in 3D ---------- */
+
+.book {
+  display: inline-block;
+  height: 100%;
+  perspective: 1100px;
+}
+
+.book-body {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(-26deg);
+  transform-origin: 50% 50%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.book-body img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  box-shadow: 26px 26px 40px -18px rgba(23, 18, 38, 0.6);
+}
+
+/* the page edges */
+.book-body::after {
+  content: '';
+  position: absolute;
+  top: 1%;
+  right: 0;
+  height: 98%;
+  width: 26px;
+  background: repeating-linear-gradient(90deg, #fff 0 1px, #d5d9de 1px 3px);
+  transform-origin: right;
+  transform: rotateY(90deg);
+}
+
+a:hover > .book .book-body,
+a:focus-visible > .book .book-body {
+  transform: rotateY(0deg) translateY(-14px) scale(1.04);
+}
+
+/* ---------- Message rows ---------- */
+
+.row-sweep {
+  position: relative;
+  isolation: isolate;
+}
+
+.row-sweep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sweep, #7b3a6e);
+  clip-path: polygon(0 0, calc(100% - 3rem) 0, 100% 50%, calc(100% - 3rem) 100%, 0 100%);
+  transform: translateX(-101%);
+  transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.row-clip {
+  overflow-x: clip;
+}
+
+@media (hover: hover) {
+  .row-sweep:hover::before {
+    transform: none;
+  }
+}
+
+.row-sweep:focus-within::before {
+  transform: none;
+}
+
+/* ---------- Teaching series panels ---------- */
+
+@media (min-width: 768px) {
+  .panels > li {
+    flex: 1 1 0;
+    transition: flex-grow 0.7s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  .panels > li:first-child {
+    flex-grow: 1.7;
+  }
+
+  .panels:hover > li,
+  .panels:focus-within > li {
+    flex-grow: 1;
+  }
+
+  .panels > li:hover,
+  .panels > li:focus-within {
+    flex-grow: 2.2;
+  }
+}
+
+/* Expanding rows (Platforms, biographies) */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0.45s;
+}
+
+.fold > div {
+  overflow: hidden;
+}
+
+.fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+/* ---------- Movement. Everything here is off for people who ask their
+   phone or computer for less motion. ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage-rays {
+    animation: turn 140s linear infinite;
+  }
+
+  .stage-word > span {
+    animation: open-word 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .stage-person > div {
+    height: 100%;
+    animation: stand-up 1.2s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .stage-foot {
+    animation: arrive 0.9s 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .stage-lights {
+    animation: lights 26s ease-in-out infinite alternate;
+  }
+
+  .link:hover::after {
+    animation: draw 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  .sweep {
+    animation: sweep 0.8s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+
+  .menu-in {
+    animation: menu-in 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+
+  .pulse {
+    animation: pulse 2.6s ease-out infinite;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Headlines open out as they come up the screen */
+    .opens {
+      animation: opens linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+
+    /* Words light up one after the other */
+    .lit {
+      view-timeline-name: --lit;
+    }
+
+    .lit > span {
+      animation: light-up linear both;
+      animation-timeline: --lit;
+      animation-range: cover calc(18% + var(--i) * 34%) cover calc(26% + var(--i) * 34%);
+    }
+
+    /* Photos are uncovered from a sword point to full frame */
+    .unsheathe {
+      animation: unsheathe linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 42%;
+    }
+
+    .drift-up {
+      animation: drift-up linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+.stage-person > div {
+  height: 100%;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes open-word {
+  from {
+    font-stretch: 75%;
+    opacity: 0;
+  }
+}
+
+@keyframes stand-up {
+  from {
+    transform: translateY(22%);
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(-2.5rem);
+    opacity: 0;
+  }
+}
+
+@keyframes lights {
+  from {
+    transform: scale(1.25) translate(-6%, 4%);
+  }
+  to {
+    transform: scale(1.5) translate(7%, -5%) rotate(7deg);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100% + 24vw));
+  }
+}
+
+@keyframes menu-in {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%, calc(100% - 0vw) 50%);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, -24vw 50%);
+  }
+}
+
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 rgba(228, 177, 74, 0.6);
+  }
+  to {
+    box-shadow: 0 0 0 2.2rem rgba(228, 177, 74, 0);
+  }
+}
+
+@keyframes opens {
+  from {
+    font-stretch: 75%;
+    letter-spacing: -0.06em;
+  }
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0.22;
+  }
+}
+
+@keyframes unsheathe {
+  from {
+    clip-path: polygon(0 38%, 62% 38%, 74% 50%, 62% 62%, 0 62%);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes drift-up {
+  from {
+    transform: translateY(9%);
+  }
+  to {
+    transform: translateY(-9%);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .sweep {
+    display: none;
   }
 
   *,
@@ -108,18 +509,6 @@
     animation-duration: 0.001s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001s !important;
-  }
-}
-
-/* Home hero: the couple's studio backdrop runs the full width of the screen,
-   so the height follows the width to keep both faces in frame. */
-.hero-steel {
-  background: #b9c4cd;
-}
-
-@media (min-width: 1024px) {
-  .hero-frame {
-    min-height: clamp(34rem, 52vw, 54rem);
   }
 }
 
@@ -135,7 +524,128 @@
   left: 1rem;
   top: 1rem;
   background: #171226;
-  color: #f7f4ee;
+  color: #fff;
   padding: 0.75rem 1.25rem;
-  border-radius: 2px;
+}
+
+/* ---------- Site header ---------- */
+
+.site-head .logo-light {
+  opacity: 0;
+}
+
+.site-head {
+  color: #171226;
+}
+
+.site-head[data-mode='solid'] {
+  background: #fff;
+}
+
+.site-head .head-give {
+  --btn: #7b3a6e;
+  color: #fff;
+}
+
+[data-head='light'] .site-head[data-mode='on-stage'],
+.site-head[data-mode='over-menu'] {
+  color: #fff;
+}
+
+[data-head='light'] .site-head[data-mode='on-stage'] .logo-light,
+.site-head[data-mode='over-menu'] .logo-light {
+  opacity: 1;
+}
+
+[data-head='light'] .site-head[data-mode='on-stage'] .logo-dark,
+.site-head[data-mode='over-menu'] .logo-dark {
+  opacity: 0;
+}
+
+[data-head='light'] .site-head[data-mode='on-stage'] .head-give,
+.site-head[data-mode='over-menu'] .head-give {
+  --btn: #e4b14a;
+  color: #171226;
+}
+
+.menu-word {
+  font-size: clamp(2.3rem, min(7.4svh, 11vw), 6rem);
+  font-stretch: 85%;
+  transition: font-stretch 0.4s cubic-bezier(0.2, 0.9, 0.2, 1), color 0.2s;
+}
+
+.menu-word:hover,
+.menu-word:focus-visible {
+  font-stretch: 125%;
+  color: #e4b14a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .footer-mark {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(60%);
+  }
+}
+
+/* Message titles that move past on Home */
+.title-drift {
+  font-size: clamp(2.4rem, 6.2vw, 6.2rem);
+  font-stretch: 100%;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  transition: color 0.2s;
+}
+
+.title-drift:hover,
+.title-drift:focus-visible {
+  color: #7b3a6e;
+}
+
+.detail-title {
+  font-size: clamp(2.8rem, 9vw, 10rem);
+  font-stretch: 112%;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Covers of different shapes on the Books page stay inside their column */
+.shelf-book,
+.shelf-book .book-body {
+  height: auto;
+  max-height: 100%;
+}
+
+.shelf-book .book-body img {
+  height: auto;
+  max-height: 52vw;
+  max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .shelf-book .book-body img {
+    max-height: 36vw;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shelf-book .book-body img {
+    max-height: 24rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .menu-word {
+    font-size: clamp(3rem, 12svh, 7.25rem);
+  }
 }

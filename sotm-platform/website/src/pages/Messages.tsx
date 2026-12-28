@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Seo from '../components/Seo'
-import PageHeader from '../components/PageHeader'
-import MessageCard from '../components/MessageCard'
+import MessageRow from '../components/MessageRow'
+import Stage from '../components/Stage'
 import TeachingSeriesList from '../components/TeachingSeriesList'
 import {
   FALLBACK_SPEAKERS,
@@ -14,21 +14,6 @@ import {
 } from '../lib/api'
 
 const ALL = ''
-
-/** Skeleton card shown while the library loads. */
-function CardSkeleton() {
-  return (
-    <li className="card animate-pulse overflow-hidden" aria-hidden="true">
-      <div className="aspect-video w-full bg-ink/10" />
-      <div className="space-y-3 p-6">
-        <div className="h-3 w-24 rounded-sm bg-ink/10" />
-        <div className="h-5 w-3/4 rounded-sm bg-ink/10" />
-        <div className="h-4 w-1/2 rounded-sm bg-ink/10" />
-        <div className="h-9 w-32 rounded-sm bg-ink/10" />
-      </div>
-    </li>
-  )
-}
 
 export default function Messages() {
   const [messages, setMessages] = useState<ApiMessage[]>([])
@@ -126,8 +111,12 @@ export default function Messages() {
   const hasActiveFilters = Boolean(search.trim() || year || speaker || category)
   const canLoadMore = totalPages !== null && page < totalPages
 
-  const selectClass =
-    'mt-2 w-full rounded-sm border border-ink/20 bg-white px-3 py-2.5 font-display text-sm font-semibold text-ink'
+  const chip = (active: boolean) =>
+    `shrink-0 whitespace-nowrap py-2 text-lg font-bold transition-colors ${
+      active ? 'text-plum underline decoration-[3px] underline-offset-8' : 'text-ink-mute hover:text-ink'
+    }`
+  const select =
+    'max-w-[15rem] cursor-pointer truncate border-0 bg-transparent py-2 pr-2 text-lg font-bold text-ink hover:text-plum'
 
   return (
     <>
@@ -136,39 +125,47 @@ export default function Messages() {
         description="Download teaching messages from Apostle Segun Obadje and Pastor Funke Obadje on New Creation realities, healing, faith and the supernatural."
       />
 
-      <PageHeader
+      <Stage
         title="Messages"
-        lede="Search by title, year, minister or category, and download any message."
-        photo={{ name: 'preaching-with-notes', alt: 'Apostle Segun Obadje teaching from his notes', position: 'object-[40%_12%]' }}
+        tone="ink"
+        lights="preaching-open-hand"
+        cutout={{ name: 'preaching-with-notes', alt: 'Apostle Segun Obadje teaching from his notes', at: '68%' }}
+        lede="Find a message and download it to your phone."
       />
 
-      <section className="bg-parchment">
-        <div className="container-site py-14">
-          {/* Filters */}
-          <form
-            role="search"
-            aria-label="Search messages"
-            className="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4"
-            onSubmit={(e) => e.preventDefault()}
-          >
-            <div className="sm:col-span-2 lg:col-span-1">
-              <label htmlFor="msg-search" className="eyebrow">
-                Search
+      <section className="bg-parchment pb-20 lg:pb-28">
+        <form role="search" aria-label="Search messages" onSubmit={(e) => e.preventDefault()}>
+          <div className="gutter bg-gold-bright py-6 sm:py-8">
+            <label htmlFor="msg-search" className="sr-only">
+              Search by title
+            </label>
+            <input
+              id="msg-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={totalMessages && !hasActiveFilters ? `Search ${totalMessages.toLocaleString('en-GB')} messages` : 'Search by title'}
+              className="h-mid w-full border-0 bg-transparent py-1 !leading-tight text-ink placeholder:text-ink/60"
+            />
+          </div>
+
+          <div className="gutter flex flex-col gap-x-10 gap-y-2 pt-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex gap-x-6">
+              <label htmlFor="msg-speaker" className="sr-only">
+                Minister
               </label>
-              <input
-                id="msg-search"
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by title…"
-                className="mt-2 w-full rounded-sm border border-ink/20 bg-white px-3 py-2.5"
-              />
-            </div>
-            <div>
-              <label htmlFor="msg-year" className="eyebrow">
+              <select id="msg-speaker" value={speaker} onChange={(e) => setSpeaker(e.target.value)} className={select}>
+                <option value={ALL}>All ministers</option>
+                {speakers.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <label htmlFor="msg-year" className="sr-only">
                 Year
               </label>
-              <select id="msg-year" value={year} onChange={(e) => setYear(e.target.value)} className={selectClass}>
+              <select id="msg-year" value={year} onChange={(e) => setYear(e.target.value)} className={select}>
                 <option value={ALL}>All years</option>
                 {yearOptions().map((y) => (
                   <option key={y} value={y}>
@@ -177,121 +174,101 @@ export default function Messages() {
                 ))}
               </select>
             </div>
-            <div>
-              <label htmlFor="msg-speaker" className="eyebrow">
-                Minister
-              </label>
-              <select
-                id="msg-speaker"
-                value={speaker}
-                onChange={(e) => setSpeaker(e.target.value)}
-                className={selectClass}
-              >
-                <option value={ALL}>All ministers</option>
-                {speakers.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="msg-category" className="eyebrow">
-                Category
-              </label>
-              <select
-                id="msg-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={selectClass}
-              >
-                <option value={ALL}>All categories</option>
-                {categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </form>
-
-          {/* Result count */}
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <p className="font-display text-sm font-semibold text-ink-mute" aria-live="polite">
+            <p className="font-semibold text-ink-mute" aria-live="polite">
               {loading
                 ? 'Loading the library…'
                 : totalMessages !== null
-                  ? `${totalMessages} ${totalMessages === 1 ? 'message' : 'messages'}`
+                  ? `${totalMessages.toLocaleString('en-GB')} ${totalMessages === 1 ? 'message' : 'messages'}`
                   : ''}
+              {hasActiveFilters && !loading && (
+                <button type="button" onClick={clearFilters} className="link ml-5 text-plum">
+                  Clear
+                </button>
+              )}
             </p>
-            {hasActiveFilters && !loading && (
-              <button type="button" onClick={clearFilters} className="font-display text-sm font-semibold text-plum underline-offset-4 hover:underline">
-                Clear filters
-              </button>
-            )}
           </div>
 
-          {/* Error state */}
-          {error && !loading && (
-            <div className="card mt-4 p-10 text-center">
-              <p className="text-lg">{error}</p>
-              <button type="button" className="btn-outline mt-6" onClick={() => void load(1, filters, false)}>
-                Try again
+          {categories.length > 0 && (
+            <div
+              role="group"
+              aria-label="Category"
+              className="gutter no-bar flex gap-x-7 overflow-x-auto pb-3 pt-1 lg:flex-wrap"
+            >
+              <button type="button" aria-pressed={!category} onClick={() => setCategory(ALL)} className={chip(!category)}>
+                Everything
               </button>
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={category === c}
+                  onClick={() => setCategory(c)}
+                  className={chip(category === c)}
+                >
+                  {c}
+                </button>
+              ))}
             </div>
           )}
+        </form>
 
-          {/* Loading skeletons */}
-          {loading && (
-            <ul className="mt-4 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <CardSkeleton key={i} />
+        {error && !loading && (
+          <div className="gutter py-16">
+            <p className="h-mid max-w-3xl">{error}</p>
+            <button type="button" className="btn-ink mt-8" onClick={() => void load(1, filters, false)}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {loading && (
+          <ul className="mt-6 animate-pulse" aria-hidden="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <li key={i} className="gutter py-6">
+                <div className="h-9 bg-ink/10" style={{ width: `${70 - ((i * 17) % 35)}%` }} />
+                <div className="mt-3 h-4 w-56 bg-ink/10" />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {!loading && !error && messages.length === 0 && (
+          <div className="gutter py-16">
+            <p className="h-mid">No messages match that yet.</p>
+            <button type="button" className="btn-ink mt-8" onClick={clearFilters}>
+              Show every message
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && messages.length > 0 && (
+          <>
+            <ul className="mt-6">
+              {messages.map((m) => (
+                <li key={m.id}>
+                  <MessageRow message={m} />
+                </li>
               ))}
             </ul>
-          )}
-
-          {/* Empty state */}
-          {!loading && !error && messages.length === 0 && (
-            <div className="card mt-4 p-10 text-center">
-              <p className="text-lg">No messages match those filters yet.</p>
-              <button type="button" className="btn-outline mt-6" onClick={clearFilters}>
-                Clear filters
-              </button>
-            </div>
-          )}
-
-          {/* Results */}
-          {!loading && !error && messages.length > 0 && (
-            <>
-              <ul className="mt-4 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                {messages.map((m) => (
-                  <li key={m.id}>
-                    <MessageCard message={m} />
-                  </li>
-                ))}
-              </ul>
-              {canLoadMore && (
-                <div className="mt-12 text-center">
-                  <button
-                    type="button"
-                    className="btn-ink"
-                    disabled={loadingMore}
-                    onClick={() => void load(page + 1, filters, true)}
-                  >
-                    {loadingMore ? 'Loading…' : 'Load more messages'}
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
+            {canLoadMore && (
+              <div className="gutter mt-10">
+                <button
+                  type="button"
+                  className="btn-ink"
+                  disabled={loadingMore}
+                  onClick={() => void load(page + 1, filters, true)}
+                >
+                  {loadingMore ? 'Loading…' : 'Load more messages'}
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </section>
 
-      <section className="bg-white">
-        <div className="container-site py-16">
-          <h2 className="text-3xl font-extrabold sm:text-4xl">Watch on YouTube</h2>
-          <TeachingSeriesList />
-        </div>
+      <section className="bg-white pt-20">
+        <h2 className="gutter h-big opens mb-10 origin-left">Watch the series</h2>
+        <TeachingSeriesList />
       </section>
     </>
   )

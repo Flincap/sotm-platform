@@ -1,21 +1,23 @@
 import { Link } from 'react-router-dom'
 import Seo from '../components/Seo'
-import Reveal from '../components/Reveal'
-import PageHeader from '../components/PageHeader'
+import Stage from '../components/Stage'
 import { CONTACT_EMAIL } from '../data'
 
 const PARTNER_WORKS = [
   {
     title: 'Spreading the Word',
-    body: 'Partners put teaching into hands and homes: messages, broadcasts and over 650,000 free copies of The Leverage devotional across the nations.',
+    body: 'Messages, broadcasts and over 650,000 free copies of The Leverage devotional across the nations.',
+    look: 'bg-gold-bright text-ink',
   },
   {
     title: 'Missions & outreach',
-    body: 'From apostolic visits and healing schools to charity outreaches, partners carry the Gospel to cities and communities they may never visit in person.',
+    body: 'Apostolic visits, healing schools and charity outreaches in cities and communities partners may never visit in person.',
+    look: 'bg-parchment text-ink',
   },
   {
     title: 'Media & broadcasts',
-    body: 'Morning Dew, Sphere of Grace, the Online Healing School and Bible Truths on Air reach the world daily because partners keep them on air.',
+    body: 'Morning Dew, Sphere of Grace, the Online Healing School and Bible Truths on Air stay on air because of partners.',
+    look: 'bg-ink text-white',
   },
 ]
 
@@ -34,61 +36,57 @@ export default function Partner() {
         description="Partnership with Segun Obadje Teaching Ministries, spreading the Word, funding missions and media, and sharing in the reward of souls won across the nations."
       />
 
-      <PageHeader
-        title="Partner with us"
+      <Stage
+        title="Partner"
+        tone="plum"
+        cutout={{ name: 'segun-and-funke-obadje', alt: 'Apostle Segun Obadje and Pastor Funke Obadje', at: '67%' }}
         lede="Your prayers and giving help take the Word to the nations, and you share in the reward."
-        photo={{ name: 'desk-smiling', alt: 'Apostle Segun Obadje at his desk' }}
-      />
+      >
+        <Link to="/give" className="btn-gold">
+          Give now
+        </Link>
+        <Link to="/contact" className="link">
+          Talk to the team
+        </Link>
+      </Stage>
 
-      {/* What partnership does */}
-      <section className="bg-parchment">
-        <div className="container-site py-16">
-          <Reveal>
-            <h2 className="text-3xl font-extrabold">What your partnership does</h2>
-          </Reveal>
-          <ul className="mt-8 grid gap-10 md:grid-cols-3">
-            {PARTNER_WORKS.map((item, i) => (
-              <Reveal as="li" key={item.title} delay={(i % 3) as 0 | 1 | 2} className="border-t border-ink/20 pt-5">
-                <h3 className="text-xl font-bold">{item.title}</h3>
-                <p className="mt-3 text-ink/80">{item.body}</p>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
+      {/* What partnership does: each one slides over the last */}
+      <div>
+        <h2 className="sr-only">What your partnership does</h2>
+        {PARTNER_WORKS.map((item) => (
+          <section
+            key={item.title}
+            className={`gutter sticky top-0 flex min-h-[72svh] flex-col justify-center py-20 lg:min-h-[86svh] ${item.look}`}
+          >
+            <h3 className="h-big opens origin-left !text-[clamp(2.7rem,9vw,9.5rem)]">{item.title}</h3>
+            <p className="lede mt-7 max-w-xl font-semibold">{item.body}</p>
+          </section>
+        ))}
+      </div>
+
+      <section className="gutter relative bg-white py-20 lg:py-28">
+        <h2 className="h-big opens origin-left">What you receive</h2>
+        <ul className="mt-12 max-w-5xl space-y-7">
+          {BENEFITS.map((benefit) => (
+            <li key={benefit} className="h-mid !text-[clamp(1.4rem,2.4vw,2.3rem)] !leading-[1.18]">
+              {benefit}
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Benefits */}
-      <section className="bg-white">
-        <div className="container-site grid gap-12 py-16 lg:grid-cols-2 lg:items-center">
-          <Reveal>
-            <h2 className="text-3xl font-extrabold sm:text-4xl">What partners receive</h2>
-            <ul className="mt-6 list-disc space-y-3 pl-5 marker:text-gold">
-              {BENEFITS.map((benefit) => (
-                <li key={benefit} className="text-lg text-ink/80">
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-          <Reveal delay={1} className="rounded-sm bg-ink p-8 sm:p-10 text-parchment">
-            <h2 className="text-2xl font-extrabold">Become a partner</h2>
-            <p className="mt-4 text-parchment/80">
-              Give online or through any of the ministry accounts, then email{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold text-gold-bright underline">
-                {CONTACT_EMAIL}
-              </a>{' '}
-              with your name and location so the team can welcome you and add you to the partners&rsquo; family.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link to="/give" className="btn-gold">
-                See giving details
-              </Link>
-              <Link to="/contact" className="btn-outline-light">
-                Talk to the team
-              </Link>
-            </div>
-          </Reveal>
-        </div>
+      <section className="gutter relative bg-gold-bright py-20 text-ink lg:py-28">
+        <h2 className="h-big opens origin-left">Become a partner</h2>
+        <p className="lede mt-6 max-w-2xl font-semibold">
+          Give online or through any of the ministry accounts, then email your name and location to{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">
+            {CONTACT_EMAIL}
+          </a>{' '}
+          so the team can welcome you.
+        </p>
+        <Link to="/give" className="btn-ink mt-9">
+          See giving details
+        </Link>
       </section>
     </>
   )

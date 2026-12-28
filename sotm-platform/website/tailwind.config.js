@@ -23,7 +23,7 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque Variable"', 'system-ui', 'sans-serif'],
+        display: ['"Mona Sans Variable"', 'system-ui', 'sans-serif'],
         serif: ['"Source Serif 4 Variable"', 'Georgia', 'serif'],
       },
       maxWidth: {
