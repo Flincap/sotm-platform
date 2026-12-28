@@ -127,8 +127,8 @@ export type PhotoName =
 /* ---------- Socials (icons stay hidden until a URL is pasted in) ---------- */
 
 export const SOCIALS: { name: 'Instagram' | 'X' | 'YouTube' | 'Telegram'; url: string }[] = [
-  { name: 'Instagram', url: 'https://www.instagram.com/officialpastorsegunobadje/' },
-  { name: 'X', url: 'https://x.com/PstSegunObadje' },
+  { name: 'Instagram', url: 'https://www.instagram.com/segunobadje/' },
+  { name: 'X', url: '' },
   { name: 'YouTube', url: LINKS.youtube },
   { name: 'Telegram', url: LINKS.leverageTelegram },
 ]
