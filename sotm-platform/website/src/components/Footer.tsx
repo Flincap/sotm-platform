@@ -11,128 +11,90 @@ const SOCIAL_ICONS: Record<string, string> = {
     'M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.2-8.3c.4-.4-.1-.6-.6-.2L6.2 12.6 1.3 11c-1-.3-1-1 .2-1.5L20.5 2.6c.9-.3 1.7.2 1.4 1.7Z',
 }
 
+const PAGES = [
+  ['/about', 'About'],
+  ['/daily', 'Daily Word'],
+  ['/messages', 'Messages'],
+  ['/platforms', 'Platforms'],
+  ['/books', 'Books'],
+  ['/events', 'Events'],
+  ['/partner', 'Partner'],
+  ['/give', 'Give'],
+  ['/contact', 'Contact'],
+]
+
+const WORLDWIDE = [
+  [LINKS.glt, 'GLT Church'],
+  [LINKS.sotmUK, 'SOTM United Kingdom'],
+  [LINKS.sotmNA, 'SOTM North America'],
+  [LINKS.bookstore, 'SOTM bookstore'],
+]
+
 export default function Footer() {
   const year = new Date().getFullYear()
   const socials = SOCIALS.filter((s) => s.url)
+  const quiet = 'py-1 text-white/75 transition-colors hover:text-gold-bright'
 
   return (
-    <footer className="bg-ink text-parchment">
-      <div className="container-site grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="gutter relative overflow-hidden bg-ink pt-16 text-white">
+      <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <img src="/images/logo-light.png" alt={`${SITE_NAME} logo`} width={132} height={54} className="h-12 w-auto" />
-          <p className="mt-5 max-w-sm text-parchment/70">
-            Taking the Gospel of Christ to the ends of the world, revealing the healing and miracle presence and power
-            of Jesus Christ.
-          </p>
-          {socials.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-3">
-              {socials.map((s) => (
-                <li key={s.name}>
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Apostle Segun Obadje on ${s.name}`}
-                    className="flex h-11 w-11 items-center justify-center rounded-sm border border-parchment/25 text-parchment/80 transition-colors hover:border-gold-bright hover:text-gold-bright"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d={SOCIAL_ICONS[s.name]} />
-                    </svg>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <nav aria-label="Footer">
-          <h2 className="eyebrow-dark">
-            Explore
-            <span className="blade" aria-hidden="true" />
-          </h2>
-          <ul className="mt-5 space-y-3">
-            {[
-              ['/about', 'About'],
-              ['/daily', 'Daily Word'],
-              ['/messages', 'Messages'],
-              ['/platforms', 'Platforms'],
-              ['/books', 'Books'],
-              ['/events', 'Events'],
-              ['/partner', 'Partner'],
-              ['/give', 'Give'],
-              ['/contact', 'Contact'],
-            ].map(([to, label]) => (
-              <li key={to}>
-                <Link to={to} className="text-parchment/70 transition-colors hover:text-gold-bright">
-                  {label}
-                </Link>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="h-mid break-words transition-colors hover:text-gold-bright">
+            {CONTACT_EMAIL}
+          </a>
+          <ul className="mt-6 flex gap-2">
+            {socials.map((s) => (
+              <li key={s.name}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Apostle Segun Obadje on ${s.name}`}
+                  className="-ml-3 mr-3 flex h-12 w-12 items-center justify-center text-white transition hover:-translate-y-1 hover:text-gold-bright"
+                >
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d={SOCIAL_ICONS[s.name]} />
+                  </svg>
+                </a>
               </li>
             ))}
           </ul>
-        </nav>
+        </div>
 
-        <div>
-          <h2 className="eyebrow-dark">
-            SOTM worldwide
-            <span className="blade" aria-hidden="true" />
-          </h2>
-          <ul className="mt-5 space-y-3">
-            <li>
-              <a
-                href={LINKS.glt}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-parchment/70 transition-colors hover:text-gold-bright"
-              >
-                GLT Church
-              </a>
-            </li>
-            <li>
-              <a
-                href={LINKS.sotmUK}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-parchment/70 transition-colors hover:text-gold-bright"
-              >
-                SOTM United Kingdom
-              </a>
-            </li>
-            <li>
-              <a
-                href={LINKS.sotmNA}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-parchment/70 transition-colors hover:text-gold-bright"
-              >
-                SOTM North America
-              </a>
-            </li>
-            <li>
-              <a
-                href={LINKS.bookstore}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-parchment/70 transition-colors hover:text-gold-bright"
-              >
-                SOTM bookstore
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-parchment/70 transition-colors hover:text-gold-bright">
-                {CONTACT_EMAIL}
-              </a>
-            </li>
+        <div className="max-w-2xl">
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-7 gap-y-1 text-lg font-bold">
+              {PAGES.map(([to, label]) => (
+                <li key={to}>
+                  <Link to={to} className="block py-1 transition-colors hover:text-gold-bright">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-1">
+            {WORLDWIDE.map(([url, label]) => (
+              <li key={url}>
+                <a href={url} target="_blank" rel="noopener noreferrer" className={`block ${quiet}`}>
+                  {label}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-parchment/10">
-        <div className="container-site flex flex-col items-start justify-between gap-2 py-6 text-sm text-parchment/50 sm:flex-row">
-          <p>
-            © {year} {SITE_NAME}. All rights reserved.
-          </p>
-          <p>Jesus Christ is Lord.</p>
-        </div>
+      <p className="mt-14 flex flex-wrap justify-between gap-x-8 gap-y-1 text-sm text-white/70">
+        <span>
+          © {year} {SITE_NAME}. All rights reserved.
+        </span>
+        <span>Jesus Christ is Lord.</span>
+      </p>
+
+      {/* The mark, as large as the screen, rising out of the bottom edge */}
+      <div className="relative -mb-[9%] mt-8 overflow-hidden" aria-hidden="true">
+        <img src="/images/logo-light.png" alt="" width={1103} height={447} loading="lazy" className="footer-mark w-full" />
       </div>
     </footer>
   )
