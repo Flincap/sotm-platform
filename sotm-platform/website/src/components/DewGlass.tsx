@@ -46,10 +46,11 @@ vec4 runners(vec2 p, float cols, float seed){
 }
 
 vec2 photoUv(vec2 p, float asp){
-  float w = asp > 1. ? max(.8, .6 * asp) : max(asp, .8);
-  float x0 = asp > 1. ? asp - w : (asp - w) * .4;
+  // On phones the photo fills the top of the section and fades into navy
+  float w = asp > 1. ? max(.8, .6 * asp) : max(asp, .58);
+  float x0 = asp > 1. ? asp - w : (asp - w) * .45;
   float h = w / .8;
-  return vec2((p.x - x0) / w, ((1. - p.y) + max(0., h - 1.) * .16) / h);
+  return vec2((p.x - x0) / w, ((1. - p.y) + max(0., h - 1.) * .30) / h);
 }
 
 vec3 misty(vec2 uv, float mist){
@@ -78,26 +79,28 @@ void main(){
   float keep = asp > 1. ? smoothstep(.12, .62, s.x) : smoothstep(.2, .5, s.y);
   drop *= mix(.35, 1., keep);
 
-  float side = asp > 1. ? smoothstep(.60, .30, s.x) : smoothstep(.60, .34, s.y);
+  // Keep the drops off his face
+  vec2 at = photoUv(p, asp) - vec2(.52, .345);
+  float face = smoothstep(.15, .25, length(at * vec2(.95, 1.)));
+  drop *= face;
+
+  float side = asp > 1. ? smoothstep(.60, .30, s.x) : smoothstep(.66, .44, s.y);
   float wiped = texture(uWipe, vec2(s.x, 1. - s.y)).a;
-  float clear = max(wiped, max(r1.w, r2.w) * .85);
+  float clear = max(max(wiped, max(r1.w, r2.w) * .85), (1. - face) * (1. - uMist));
   float mist = max(side, uMist) * (1. - clear * .92);
   mist = max(mist, .06 * (1. - wiped));
 
   vec2 uv = photoUv(p, asp);
   vec3 c = misty(uv - bend * drop * .11, mix(mist, 0., drop));
 
-  // Bring the stage lights into the ministry colours
-  float l = dot(c, vec3(.3, .55, .15));
-  c.g = min(c.g, (c.r + c.b) * .5 + .02);
-  c = mix(c, l * vec3(1.05, .84, 1.2), .22);
-  c = mix(c, vec3(.15, .10, .23), side * .52);
+  // Navy behind the words, with the blue light left to glow on his side
+  c = mix(c, vec3(.039, .078, .188), side * .62);
   c += mist * .035;
 
   float edge = length(bend);
   c *= 1. - drop * .38 * smoothstep(.5, 1., edge);
   c += drop * smoothstep(.42, .05, length(bend - vec2(-.34, .46))) * .55;
-  c += drop * smoothstep(.6, 1., dot(bend, vec2(.4, -.8))) * .16 * vec3(1., .85, .55);
+  c += drop * smoothstep(.6, 1., dot(bend, vec2(.4, -.8))) * .18 * vec3(1., .79, .24);
   color = vec4(c, 1.);
 }`
 
@@ -230,7 +233,7 @@ export default function DewGlass({ alt }: { alt: string }) {
       host.addEventListener('pointermove', onMove)
       host.addEventListener('pointerleave', onLeave)
     }
-    image.src = `/images/photos/preaching-open-hand-${window.innerWidth < 768 ? 800 : 1600}.webp`
+    image.src = `/images/photos/morning-dew-${window.innerWidth < 768 ? 800 : 1600}.webp`
 
     const lost = () => setReady(false)
     el.addEventListener('webglcontextlost', lost)
@@ -244,18 +247,18 @@ export default function DewGlass({ alt }: { alt: string }) {
   }, [still])
 
   return (
-    <div className="absolute inset-0 -z-10 overflow-hidden bg-ink">
+    <div className="absolute inset-0 -z-10 overflow-hidden bg-navy">
       <img
-        src="/images/photos/preaching-open-hand-800.webp"
-        srcSet="/images/photos/preaching-open-hand-800.webp 800w, /images/photos/preaching-open-hand-1600.webp 1600w"
+        src="/images/photos/morning-dew-800.webp"
+        srcSet="/images/photos/morning-dew-800.webp 800w, /images/photos/morning-dew-1600.webp 1600w"
         sizes="(min-width: 1024px) 60vw, 100vw"
         alt={alt}
         loading="lazy"
-        className="absolute right-0 top-0 h-full w-full object-cover object-[50%_18%] lg:w-[60%]"
+        className="absolute right-0 top-0 h-[72%] w-full object-cover object-[50%_30%] lg:h-full lg:w-[60%]"
       />
       <span
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent lg:bg-gradient-to-r lg:via-ink/60"
+        className="absolute inset-0 bg-gradient-to-t from-navy from-35% to-transparent to-65% lg:bg-gradient-to-r lg:via-navy/60"
       />
       <canvas
         ref={canvas}

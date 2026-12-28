@@ -11,7 +11,7 @@ export default function NextBroadcast({ className = '' }: { className?: string }
   const local = inVisitorTime(next.start)
 
   if (next.live) {
-    return <p className={`font-bold text-gold-bright ${className}`}>Scheduled on air now. Join in.</p>
+    return <p className={`font-bold text-sun ${className}`}>Scheduled on air now. Join in.</p>
   }
   return (
     <p className={className}>

@@ -3,7 +3,7 @@ import { runWhileVisible, useReducedMotion } from '../lib/motion'
 import land from '../lib/land.json'
 
 /* The globe in the SOTM mark, turning, with the five nations where the
-   ministry has churches lit in gold. `land` holds latitude, longitude (both
+   ministry has churches lit in blue. `land` holds latitude, longitude (both
    times ten) and a number for each of the five nations. */
 const NATIONS = [
   { name: 'Nigeria', lat: 7.5, lon: 4.5 },
@@ -73,8 +73,8 @@ export default function Nations({ className = '' }: { className?: string }) {
       }
 
       const glow = ctx.createRadialGradient(mid - r * 0.4, mid - r * 0.5, 0, mid, mid, r)
-      glow.addColorStop(0, 'rgba(123,58,110,0.75)')
-      glow.addColorStop(1, 'rgba(58,28,66,0.35)')
+      glow.addColorStop(0, 'rgba(42,53,255,0.02)')
+      glow.addColorStop(1, 'rgba(42,53,255,0.12)')
       ctx.fillStyle = glow
       ctx.beginPath()
       ctx.arc(mid, mid, r, 0, Math.PI * 2)
@@ -85,7 +85,7 @@ export default function Nations({ className = '' }: { className?: string }) {
         const [x, y, z] = project(v)
         if (z < 0) continue
         ctx.globalAlpha = 0.25 + z * 0.75
-        ctx.fillStyle = gold ? '#E4B14A' : 'rgba(241,244,247,0.62)'
+        ctx.fillStyle = gold ? '#2A35FF' : 'rgba(10,20,48,0.5)'
         ctx.beginPath()
         ctx.arc(x, y, gold ? dot * 1.45 : dot, 0, Math.PI * 2)
         ctx.fill()
@@ -93,7 +93,7 @@ export default function Nations({ className = '' }: { className?: string }) {
 
       ctx.lineCap = 'round'
       ctx.lineWidth = Math.max(1.5, size / 300)
-      ctx.strokeStyle = '#E4B14A'
+      ctx.strokeStyle = '#2A35FF'
       ARCS.forEach((arc, k) => {
         const lead = still ? 1 : Math.min(1, ((time * 0.3 + k * 0.25) % 1.6) / 0.8)
         const fade = still ? 1 : 1 - Math.max(0, ((time * 0.3 + k * 0.25) % 1.6) - 1.1) / 0.5
@@ -113,13 +113,13 @@ export default function Nations({ className = '' }: { className?: string }) {
         ctx.stroke()
       })
 
-      ctx.font = `700 ${Math.max(12, size / 40)}px "Mona Sans Variable", sans-serif`
+      ctx.font = `700 ${Math.max(12, size / 40)}px "Figtree Variable", sans-serif`
       ctx.textBaseline = 'middle'
       for (const n of NATIONS) {
         const [x, y, z] = project(vector(n.lat, n.lon))
         if (z < 0.12) continue
         ctx.globalAlpha = Math.min(1, (z - 0.12) * 5)
-        ctx.fillStyle = '#E4B14A'
+        ctx.fillStyle = '#0A1430'
         ctx.beginPath()
         ctx.arc(x, y, dot * 3.4, 0, Math.PI * 2)
         ctx.fill()
@@ -127,9 +127,9 @@ export default function Nations({ className = '' }: { className?: string }) {
         ctx.textAlign = left ? 'right' : 'left'
         const tx = x + (left ? -1 : 1) * dot * 6
         ctx.lineWidth = 5
-        ctx.strokeStyle = 'rgba(23,18,38,0.85)'
+        ctx.strokeStyle = '#F6F6F3'
         ctx.strokeText(n.name, tx, y)
-        ctx.fillStyle = '#fff'
+        ctx.fillStyle = '#0A1430'
         ctx.fillText(n.name, tx, y)
       }
       ctx.globalAlpha = 1
