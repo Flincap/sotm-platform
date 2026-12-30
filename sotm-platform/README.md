@@ -110,7 +110,7 @@ server is ready.
 3. Create `sotm-platform/api/.env` with all the API settings above, including
    `DIRECT_URL`, because this deploy runs migrations.
 4. Change the domains and folder in `deploy/nginx.conf`, enable it and add
-   HTTPS. Block ports 3001 and 3002 from the internet.
+   HTTPS. Block ports 3001, 3002 and 3003 from the internet.
 5. Run `pm2 startup` so the apps come back after a reboot.
 
 **In GitHub** (Settings > Secrets and variables > Actions)
