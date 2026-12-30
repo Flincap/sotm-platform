@@ -16,5 +16,11 @@ module.exports = {
       args: "start -H 127.0.0.1 -p 3002",
       env: { NODE_ENV: "production" },
     },
+    {
+      name: "sotm-latest-video",
+      cwd: path.join(__dirname, "website"),
+      script: "scripts/latest-video-server.mjs",
+      env: { NODE_ENV: "production", PORT: "3003" },
+    },
   ],
 };
