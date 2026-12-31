@@ -86,7 +86,7 @@ jobs:
             # Remove the new folder unless it went live.
             trap '[ "$KEEP_RELEASE" = yes ] || rm -rf "$RELEASE"' EXIT
             # Clean up the same way when the run is cancelled or times out.
-            trap 'exit 1' HUP INT TERM
+            trap 'exit 1' HUP INT TERM PIPE
 
             # Point `current` at a release and restart the apps from it.
             go_live() {
@@ -114,6 +114,12 @@ jobs:
               return 1
             }
 
+            # Print each app's recent errors here, because going back to the
+            # old release buries them in the server's log.
+            show_errors() {
+              pm2 logs --err --nostream --lines 40 >&2 || true
+            }
+
             healthy() {
               answers http://127.0.0.1:3001/messages &&
                 answers http://127.0.0.1:3002/auth/login &&
@@ -123,10 +129,11 @@ jobs:
 
             # Deploy exactly the commit this run was started on.
             cd "$APP_DIR"
-            git fetch origin main
+            # Fail at once if Git wants a password; nobody is there to type it.
+            GIT_TERMINAL_PROMPT=0 git fetch origin main
             git cat-file -e "$COMMIT^{commit}"
             mkdir -p "$RELEASE"
-            git archive "$COMMIT" sotm-platform | tar -x -C "$RELEASE"
+            git archive "$COMMIT" sotm-platform | tar -xf - -C "$RELEASE"
             ln -s "$ENV_FILE" "$RELEASE/sotm-platform/api/.env"
 
             cd "$RELEASE/sotm-platform/api"
@@ -147,6 +154,7 @@ jobs:
               KEEP_RELEASE=yes
               pm2 save
             elif [ -n "$PREVIOUS" ] && [ -d "$PREVIOUS" ]; then
+              show_errors
               # Database changes from the migration stay in place.
               echo "The new release is not answering. Going back to $PREVIOUS" >&2
               go_live "$PREVIOUS" || echo "Going back failed. Check the server." >&2
@@ -154,6 +162,7 @@ jobs:
             else
               # First deploy: nothing to go back to, so keep it for inspection.
               KEEP_RELEASE=yes
+              show_errors
               echo "The new release is not answering. Check 'pm2 logs' on the server." >&2
               exit 1
             fi

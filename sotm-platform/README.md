@@ -95,7 +95,7 @@ above to each project. The API project doesn't need `DIRECT_URL`.
 - If the API moves to a new domain, add it to `connect-src` in
   `website/vercel.json`, or browsers will block the website's requests.
 
-## Deploying to the church server (planned)
+## Deploying to the church server
 
 `.github/workflows/deploy.yml` builds and deploys all three apps over SSH. It
 only runs when started by hand (Actions > Deploy to church server) until the
@@ -103,8 +103,10 @@ server is ready.
 
 **On the server, once** (Virtualmin with Apache, as root)
 
-1. Install Git, Node.js 22.12 or newer and PM2 for all users (not with nvm:
-   `node`, `npm` and `pm2` must work in a non-interactive SSH session).
+1. Install Git and Node.js 22.12 or newer for all users, then PM2 with
+   `npm install -g pm2`. Don't use nvm: `node`, `npm` and `pm2` must work in a
+   non-interactive SSH session. Check with
+   `ssh USER@SERVER 'command -v pm2 && pm2 --version'`.
 2. In Virtualmin, create a virtual server for `segunobadje.org`, then
    `admin.segunobadje.org` and `api.segunobadje.org` as sub-servers of it, so
    all three belong to one Unix user. Give that user SSH login with a normal
@@ -113,28 +115,44 @@ server is ready.
    `public_html` (the deploy refuses to run inside it, because the web server
    could then hand out the code and `.env`). That folder is the `SSH_APP_DIR`
    secret below. The user must be able to `git fetch` it: give the server a
-   read-only deploy key for the repo. The clone is only used to fetch the code and to hold
-   `.env`: each deploy is built in its own folder under `releases/`, and
+   read-only deploy key for the repo. The clone is only used to fetch the code
+   and to hold `.env`. Its own files will look out of date; never pull it by
+   hand. Each deploy is built in its own folder under `releases/`, and
    `current` is a link to the one that is live.
 4. Create `sotm-platform/api/.env` in the clone with all the API settings
    above, including `DIRECT_URL`, because this deploy runs migrations.
-   `ALLOWED_ORIGINS` needs `https://segunobadje.org`,
-   `https://www.segunobadje.org` and `https://admin.segunobadje.org`.
-5. Turn on the Apache modules `rewrite`, `headers`, `expires`, `proxy` and
-   `proxy_http` (Webmin > Servers > Apache Webserver > Global configuration >
-   Configure Apache Modules).
+   `ALLOWED_ORIGINS` is one line with no spaces or trailing slashes:
+   `https://segunobadje.org,https://www.segunobadje.org,https://admin.segunobadje.org`.
+   After changing `.env`, run `pm2 restart sotm-api`.
+5. Turn on the Apache modules and check the result:
+
+   ```bash
+   a2enmod headers expires rewrite proxy proxy_http
+   apachectl configtest
+   systemctl restart apache2
+   ```
+
+   Only restart once `configtest` says `Syntax OK`: a restart with a broken
+   file takes every site on the server offline.
 6. Get a Let's Encrypt certificate for each of the three domains in
    Virtualmin, and turn on its redirect from HTTP to HTTPS.
 7. Run the first deploy (below), so that `current` exists.
-8. Paste each block of `deploy/apache.conf` into that domain's HTTPS virtual
-   host (Virtualmin > the domain > Configure Website > Edit Directives), with
-   `APP_DIR` changed to the folder of the clone. For the website, replace the
-   `DocumentRoot` line that is already there. Apply the changes.
+8. Add each block of `deploy/apache.conf` to that domain's HTTPS virtual host
+   (Virtualmin > the domain > Web Configuration > Configure SSL Website > Edit
+   Directives, or the domain's file in `/etc/apache2/sites-available/`). The
+   file says where each block goes and what to change. Keep Virtualmin's own
+   lines. Apply the changes, then check:
+   - `https://api.segunobadje.org/messages` returns JSON
+   - `https://admin.segunobadje.org` shows the login page
+   - `https://segunobadje.org/messages` lists messages
 9. Check that ports 3001, 3002 and 3003 are closed to the internet (Webmin >
    Networking > firewall). The apps only listen on the server itself, so this
    is a second lock.
 10. Run `pm2 startup systemd -u USER --hp HOME` so the apps come back after a
     reboot, with the Unix user and its home folder filled in.
+    `systemctl is-enabled pm2-USER` should then say `enabled`.
+11. When each domain shows a valid padlock, remove the `#` from its
+    `Strict-Transport-Security` line and apply the changes.
 
 Menu names differ a little between Virtualmin versions.
 
@@ -152,14 +170,25 @@ reviewer if each deploy should wait for approval.
 |---|---|---|
 | Secret | `SSH_HOST` | Server address |
 | Secret | `SSH_USERNAME` | The domain's Unix user (not root) |
-| Secret | `SSH_PRIVATE_KEY` | That user's private key |
-| Secret | `SSH_FINGERPRINT` | The server's key fingerprint, starting `SHA256:`. On the server, run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub \| cut -d ' ' -f2` |
+| Secret | `SSH_PRIVATE_KEY` | Private half of a key pair made only for deploys (`ssh-keygen -t ed25519`, no passphrase). The public half goes in that user's `~/.ssh/authorized_keys` |
+| Secret | `SSH_FINGERPRINT` | Fingerprint of one of the server's host keys, starting `SHA256:` (see below) |
 | Secret | `SSH_APP_DIR` | Full path of the clone's folder on the server |
-| Variable | `API_URL` | Public API address, e.g. `https://api.segunobadje.org` |
+| Variable | `API_URL` | Exactly `https://api.segunobadje.org`: no trailing slash. It is built into the website and admin |
 
-If the deploy stops with a fingerprint error, the server offered a different
-key: use the fingerprint of `ssh_host_ecdsa_key.pub` or `ssh_host_rsa_key.pub`
-instead.
+To list the server's host key fingerprints, run this on the server:
+
+```bash
+for f in /etc/ssh/ssh_host_*_key.pub; do ssh-keygen -l -f "$f"; done
+```
+
+The fingerprint is the second field of a line. Which key the deploy is offered
+depends on the server, so if a run stops with "host key fingerprint mismatch",
+try the ED25519 one, then ECDSA, then RSA.
+
+**Running a deploy**
+
+Actions > Deploy to church server > Run workflow, on `main`. Don't use "Re-run
+jobs" on an old run: it deploys that run's commit again, not the latest one.
 
 **What a deploy does**
 
@@ -171,3 +200,28 @@ instead.
   migration are not undone.
 - The last three releases are kept. To go back by hand, point `current` at an
   older folder in `releases/` and run `pm2 restart all`.
+
+**When a deploy fails**
+
+The run's log says where it stopped. The live site is only touched in the last
+case.
+
+| The log says | Cause and fix |
+|---|---|
+| `host key fingerprint mismatch` | `SSH_FINGERPRINT` is for another key. See the fingerprint steps above |
+| `... is not installed, or not on the PATH over SSH` | Install it for all users (step 1) |
+| `Missing .../api/.env` | `SSH_APP_DIR` is not the clone's top folder, or `.env` was never created (steps 3 and 4) |
+| A build is `Killed` | The server ran out of memory while building |
+| `No good answer from http://127.0.0.1:...` | That app crashed on start (3001 API, 3002 admin, 3003 video). Its recent errors are printed just below. The deploy has gone back to the previous release |
+
+On the server, `pm2 status` shows the apps and `pm2 logs sotm-api --lines 60
+--nostream` shows the API's log.
+
+npm 12 does not run packages' install scripts unless the project allows them.
+A package that builds itself on install then fails when the app starts, with
+`Cannot find module ... .node`. This is why the API uses `bcrypt` 6, which
+ships ready built. Prefer packages like that.
+
+If the website loads but shows no messages, the browser is being refused:
+check `ALLOWED_ORIGINS` (step 4) and the `API_URL` variable, then press F12
+and read the Console.
