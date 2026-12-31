@@ -21,7 +21,7 @@ export default function Platforms() {
       <Stage
         look="navy"
         lines={['Our *platforms*']}
-        cutout={{ name: 'navy-hand-on-chin', alt: 'Apostle Segun Obadje smiling', at: '74%' }}
+        cutout={{ name: 'segun-and-funke-2027', alt: 'Apostle Segun Obadje and Pastor Funke Obadje', at: '74%' }}
         lede="The conferences, schools, broadcasts and outreaches of SOTM."
       />
 
