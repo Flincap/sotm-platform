@@ -242,7 +242,7 @@ export function formatDuration(minutes?: number): string {
 }
 
 /** Year options for the filter: first ministry upload year through now. */
-export function yearOptions(from = 2018): string[] {
+export function yearOptions(from = 2007): string[] {
   const current = new Date().getFullYear()
   const years: string[] = []
   for (let y = current; y >= from; y--) years.push(String(y))
