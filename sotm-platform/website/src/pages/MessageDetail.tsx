@@ -1,9 +1,12 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import PlayIcon from '../components/PlayIcon'
 import MessageRow from '../components/MessageRow'
 import Marked from '../components/Mark'
 import Seo from '../components/Seo'
+import { usePlayer } from '../lib/player'
 import {
+  audioUrl,
   downloadMessage,
   fetchMessage,
   fetchMessages,
@@ -28,6 +31,7 @@ export default function MessageDetail() {
   const [loading, setLoading] = useState(!message)
   const [error, setError] = useState('')
   const [related, setRelated] = useState<ApiMessage[]>([])
+  const player = usePlayer()
   const [copied, setCopied] = useState(false)
   const [downloading, setDownloading] = useState(false)
 
@@ -84,6 +88,8 @@ export default function MessageDetail() {
     )
   }
 
+  const canPlay = Boolean(audioUrl(message.downloadUrl))
+  const playing = player.message?.id === message.id && player.playing
   const shareUrl = `${SITE_URL}/messages/${message.id}`
   const shareText = `${message.title}, ${message.speaker}`
   const meta = [message.category?.join(', '), formatDate(message.date), formatDuration(message.duration), message.size].filter(Boolean).join(', ')
@@ -151,13 +157,23 @@ export default function MessageDetail() {
               </p>
               {meta && <p className="mt-1 text-white/85">{meta}</p>}
               <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-5">
+                {canPlay && (
+                  <button
+                    type="button"
+                    onClick={() => player.toggle(message)}
+                    className="btn-sun w-full !min-h-[3.5rem] sm:w-auto"
+                  >
+                    <PlayIcon playing={playing} size={18} />
+                    {playing ? 'Pause' : 'Listen now'}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onDownload}
                   disabled={downloading || !message.downloadUrl}
-                  className="btn-sun !min-h-[3.5rem] disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`${canPlay ? 'link' : 'btn-sun !min-h-[3.5rem]'} disabled:cursor-not-allowed disabled:opacity-50`}
                 >
-                  {downloading ? 'Starting download…' : 'Download message'}
+                  {downloading ? 'Starting download…' : canPlay ? 'Download' : 'Download message'}
                 </button>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
@@ -200,7 +216,7 @@ export default function MessageDetail() {
           <h2 className="gutter h-big draws">
             <Marked text="Keep *listening*" />
           </h2>
-          <ul className="gutter mt-5 grid lg:grid-cols-2 lg:gap-x-12">
+          <ul className="gutter mt-5 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
             {related.map((m) => (
               <li key={m.id}>
                 <MessageRow message={m} />

@@ -196,6 +196,17 @@ export function downloadMessage(message: Pick<ApiMessage, 'id' | 'downloadUrl' |
   a.remove()
 }
 
+/** The address to play a message from on the site, or nothing when the link is
+    a share page (OneDrive and similar) rather than an audio file. */
+export function audioUrl(rawUrl: string): string | undefined {
+  try {
+    const url = new URL(rawUrl)
+    return url.protocol === 'https:' && /\.(mp3|m4a|aac|ogg|wav)$/i.test(url.pathname) ? url.href : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Makes a flier/thumbnail URL renderable inside <img>. Personal OneDrive
     links cannot serve raw image bytes anymore, so they are dropped (the
     placeholder shows instead of a broken image). SharePoint links are

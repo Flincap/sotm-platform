@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { LINKS, MORNING_DEW } from '../data'
+import { usePlayer } from '../lib/player'
 import type { LatestVideo } from '../lib/latestVideo'
 
 const HOST = 'https://www.youtube.com'
@@ -15,6 +16,10 @@ export default function LivePlayer({ video, onClose }: { video: LatestVideo | nu
   const [slow, setSlow] = useState(false)
   // Kept from the moment of the tap, so a late answer never restarts the video
   const [chosen] = useState(video)
+  const { pause } = usePlayer()
+
+  // Never two voices at once
+  useEffect(pause, [pause])
 
   const options = `autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`
   const src = chosen
