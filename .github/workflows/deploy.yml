@@ -1,14 +1,14 @@
 name: Deploy to church server
 
-# Deploys the API, admin and website. The apps run on Vercel for now, so this
-# only runs when started by hand. Once the server is ready, deploy on every
-# merge by replacing `workflow_dispatch:` with:
-#   push:
-#     branches: [main]
-#     paths:
-#       - "sotm-platform/**"
+# Deploys the API, admin and website on every merge to main that changes the
+# apps, and when started by hand (Actions > Deploy to church server > Run
+# workflow). A change to this file alone does not start a deploy.
 # Server setup: see "Deploying to the church server" in sotm-platform/README.md.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "sotm-platform/**"
   workflow_dispatch:
 
 permissions: {}

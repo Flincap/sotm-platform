@@ -98,8 +98,8 @@ above to each project. The API project doesn't need `DIRECT_URL`.
 ## Deploying to the church server
 
 `.github/workflows/deploy.yml` builds and deploys all three apps over SSH. It
-only runs when started by hand (Actions > Deploy to church server) until the
-server is ready.
+runs on every merge to `main` that changes something under `sotm-platform/`,
+and can also be started by hand.
 
 **On the server, once** (Virtualmin with Apache, as root)
 
@@ -187,8 +187,9 @@ try the ED25519 one, then ECDSA, then RSA.
 
 **Running a deploy**
 
-Actions > Deploy to church server > Run workflow, on `main`. Don't use "Re-run
-jobs" on an old run: it deploys that run's commit again, not the latest one.
+Merging to `main` starts one. To start one by hand: Actions > Deploy to church
+server > Run workflow, on `main`. Don't use "Re-run jobs" on an old run: it
+deploys that run's commit again, not the latest one.
 
 **What a deploy does**
 
