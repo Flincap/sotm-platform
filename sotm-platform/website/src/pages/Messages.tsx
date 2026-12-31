@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Seo from '../components/Seo'
 import Marked from '../components/Mark'
+import PlayIcon from '../components/PlayIcon'
 import MessageRow from '../components/MessageRow'
 import Stage from '../components/Stage'
 import TeachingSeriesList from '../components/TeachingSeriesList'
 import {
   FALLBACK_SPEAKERS,
+  audioUrl,
   fetchCategories,
   fetchMessages,
   fetchSpeakers,
@@ -13,8 +15,13 @@ import {
   type ApiMessage,
   type MessageFilters,
 } from '../lib/api'
+import { clock, unfinished, usePlayer } from '../lib/player'
 
 const ALL = ''
+
+/** Filters live in the address, so Back returns to the same list and a filtered
+    list can be shared, e.g. /messages?category=Faith. */
+const fromUrl = (name: string) => (new URLSearchParams(window.location.search).get(name) ?? ALL).slice(0, 120)
 
 export default function Messages() {
   const [messages, setMessages] = useState<ApiMessage[]>([])
@@ -25,10 +32,14 @@ export default function Messages() {
   const [totalPages, setTotalPages] = useState<number | null>(null)
   const [totalMessages, setTotalMessages] = useState<number | null>(null)
 
-  const [search, setSearch] = useState('')
-  const [year, setYear] = useState(ALL)
-  const [speaker, setSpeaker] = useState(ALL)
-  const [category, setCategory] = useState(ALL)
+  const [search, setSearch] = useState(() => fromUrl('search'))
+  const [year, setYear] = useState(() => fromUrl('year'))
+  const [speaker, setSpeaker] = useState(() => fromUrl('speaker'))
+  const [category, setCategory] = useState(() => fromUrl('category'))
+
+  const player = usePlayer()
+  const [resume] = useState(unfinished)
+  const [picking, setPicking] = useState(false)
 
   const [speakers, setSpeakers] = useState<string[]>(FALLBACK_SPEAKERS)
   const [categories, setCategories] = useState<string[]>([])
@@ -80,6 +91,12 @@ export default function Messages() {
     window.clearTimeout(debounceRef.current)
     debounceRef.current = window.setTimeout(
       () => {
+        const params = new URLSearchParams()
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value) params.set(key, value)
+        })
+        const query = params.toString()
+        window.history.replaceState(window.history.state, '', query ? `/messages?${query}` : '/messages')
         void load(1, filters, false)
       },
       filters.search ? 450 : 0,
@@ -102,6 +119,22 @@ export default function Messages() {
     return () => controller.abort()
   }, [])
 
+  /** Plays a surprise message from whatever is being shown. */
+  const pickOne = async () => {
+    if (!totalPages) return
+    setPicking(true)
+    try {
+      const { data } = await fetchMessages(1 + Math.floor(Math.random() * totalPages), filters)
+      const choices = data.filter((m) => audioUrl(m.downloadUrl) && m.id !== player.message?.id)
+      const choice = choices[Math.floor(Math.random() * choices.length)]
+      if (choice) player.toggle(choice)
+    } catch {
+      /* they can tap again */
+    } finally {
+      setPicking(false)
+    }
+  }
+
   const clearFilters = () => {
     setSearch('')
     setYear(ALL)
@@ -123,7 +156,7 @@ export default function Messages() {
     <>
       <Seo
         title="Messages"
-        description="Download teaching messages from Apostle Segun Obadje and Pastor Funke Obadje on New Creation realities, healing, faith and the supernatural."
+        description="Listen to and download teaching messages from Apostle Segun Obadje and Pastor Funke Obadje on New Creation realities, healing, faith and the supernatural."
       />
 
       <Stage
@@ -160,6 +193,7 @@ export default function Messages() {
               </label>
               <select id="msg-speaker" value={speaker} onChange={(e) => setSpeaker(e.target.value)} className={select}>
                 <option value={ALL}>All ministers</option>
+                {speaker && !speakers.includes(speaker) && <option value={speaker}>{speaker}</option>}
                 {speakers.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -194,7 +228,10 @@ export default function Messages() {
                   key={c}
                   type="button"
                   aria-pressed={category === c}
-                  onClick={() => setCategory(c)}
+                  onClick={(e) => {
+                    setCategory(c)
+                    e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+                  }}
                   className={chip(category === c)}
                 >
                   {c}
@@ -203,19 +240,61 @@ export default function Messages() {
             </div>
           )}
 
-          <p className="gutter pt-1 text-sm font-semibold text-navy-mute" aria-live="polite">
-            {loading
-              ? 'Loading the library…'
-              : totalMessages !== null
-                ? `${totalMessages.toLocaleString('en-GB')} ${totalMessages === 1 ? 'message' : 'messages'}`
-                : ''}
-            {hasActiveFilters && !loading && (
-              <button type="button" onClick={clearFilters} className="link ml-4 !text-sm text-navy">
-                Clear
-              </button>
-            )}
-          </p>
+          <div className="gutter flex min-h-11 items-center justify-between gap-4 pt-1">
+            <p className="text-sm font-semibold text-navy-mute" aria-live="polite">
+              {loading
+                ? 'Loading the library…'
+                : totalMessages !== null
+                  ? `${totalMessages.toLocaleString('en-GB')} ${totalMessages === 1 ? 'message' : 'messages'}`
+                  : ''}
+              {hasActiveFilters && !loading && (
+                <button type="button" onClick={clearFilters} className="link ml-4 !text-sm text-navy">
+                  Clear
+                </button>
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => void pickOne()}
+              disabled={loading || picking || !totalMessages}
+              className="flex min-h-11 shrink-0 items-center gap-2 font-bold underline decoration-sun decoration-[3px] underline-offset-[6px] disabled:opacity-50"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className={picking ? 'animate-pulse' : ''}
+              >
+                <path d="M2 5.5h3.2c4.6 0 5 9 9.6 9H18M2 14.5h3.2c1.5 0 2.5-1 3.3-2.3M11.5 7.8c.8-1.3 1.8-2.3 3.3-2.3H18M15.5 3 18 5.5 15.5 8M15.5 12l2.5 2.5-2.5 2.5" />
+              </svg>
+              Pick one for me
+            </button>
+          </div>
         </form>
+
+        {resume && !player.message && !hasActiveFilters && (
+          <div className="gutter mt-2">
+            <button
+              type="button"
+              onClick={() => player.toggle(resume.message)}
+              className="look-navy group flex w-full items-center gap-4 p-3 text-left sm:px-4"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sun text-navy transition-transform group-hover:scale-110">
+                <PlayIcon playing={false} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-sun">Continue from {clock(resume.seconds)}</span>
+                <span className="block truncate font-bold">{resume.message.title}</span>
+              </span>
+            </button>
+          </div>
+        )}
 
         {error && !loading && (
           <div className="gutter py-10">
@@ -248,7 +327,7 @@ export default function Messages() {
 
         {!loading && !error && messages.length > 0 && (
           <>
-            <ul className="gutter mt-2 grid lg:grid-cols-2 lg:gap-x-12">
+            <ul className="gutter mt-2 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
               {messages.map((m) => (
                 <li key={m.id}>
                   <MessageRow message={m} />
