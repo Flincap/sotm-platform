@@ -13,54 +13,151 @@ on:
 
 permissions: {}
 
-# Never run two deploys in the same folder at once.
+# Never run two deploys at once.
 concurrency:
   group: deploy-church-server
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Keep the secrets in this environment and limit it to main (see the
+    # README). The check below can be edited away on a branch; that cannot.
+    environment: church-server
     steps:
+      - name: Check the branch and settings
+        env:
+          SSH_FINGERPRINT: ${{ secrets.SSH_FINGERPRINT }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Only main can be deployed. Start this from the main branch."
+            exit 1
+          fi
+          # Without it the SSH step would trust any server that answers.
+          if [ -z "$SSH_FINGERPRINT" ]; then
+            echo "::error::Set the SSH_FINGERPRINT secret (see the README)."
+            exit 1
+          fi
+
       - name: SSH deploy
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
           command_timeout: 20m
           script: |
-            # Stop at the first failure, so a failed build or migration never
-            # restarts the apps.
+            # Each deploy is built in its own folder under releases/. The live
+            # apps run from `current`, a link that moves to the new folder only
+            # after everything has built, so a failed build changes nothing.
             set -e
             APP_DIR="${{ secrets.SSH_APP_DIR }}"
             API_URL="${{ vars.API_URL }}"
+            COMMIT="${{ github.sha }}"
             : "${APP_DIR:?Set the SSH_APP_DIR secret}"
             : "${API_URL:?Set the API_URL variable}"
 
-            cd "$APP_DIR"
-            git pull --ff-only origin main
+            for tool in git npm npx pm2 curl tar; do
+              if ! command -v "$tool" >/dev/null; then
+                echo "$tool is not installed, or not on the PATH over SSH" >&2
+                exit 1
+              fi
+            done
 
-            # Build everything before changing anything that is live.
-            cd "$APP_DIR/sotm-platform/api"
+            # The clone holds the code and .env. In a web folder, the web
+            # server could hand both to anyone.
+            case "$APP_DIR/" in
+              */public_html/*)
+                echo "SSH_APP_DIR must not be inside public_html" >&2
+                exit 1
+                ;;
+            esac
+
+            ENV_FILE="$APP_DIR/sotm-platform/api/.env"
+            if [ ! -f "$ENV_FILE" ]; then
+              echo "Missing $ENV_FILE" >&2
+              exit 1
+            fi
+            # Only this user may read the passwords in it.
+            chmod 600 "$ENV_FILE"
+
+            RELEASE="$APP_DIR/releases/$(date -u +%Y%m%d%H%M%S)"
+            KEEP_RELEASE=no
+            # Remove the new folder unless it went live.
+            trap '[ "$KEEP_RELEASE" = yes ] || rm -rf "$RELEASE"' EXIT
+            # Clean up the same way when the run is cancelled or times out.
+            trap 'exit 1' HUP INT TERM
+
+            # Point `current` at a release and restart the apps from it.
+            go_live() {
+              ln -sfn "$1" "$APP_DIR/current.new" &&
+                mv -T "$APP_DIR/current.new" "$APP_DIR/current" &&
+                SOTM_ROOT="$APP_DIR/current/sotm-platform" \
+                  pm2 startOrRestart "$APP_DIR/current/sotm-platform/ecosystem.config.js" --update-env
+            }
+
+            # Wait up to a minute for an app to answer. PM2 reports success
+            # even when an app crashes on start, so ask the app itself.
+            # $2 is "any" when an error answer is good enough.
+            answers() {
+              tries=0
+              while [ "$tries" -lt 20 ]; do
+                if [ "$2" = any ]; then
+                  curl -sS -o /dev/null --max-time 10 "$1" 2>/dev/null && return 0
+                else
+                  curl -fsS -o /dev/null --max-time 10 "$1" 2>/dev/null && return 0
+                fi
+                tries=$((tries + 1))
+                sleep 3
+              done
+              echo "No good answer from $1" >&2
+              return 1
+            }
+
+            healthy() {
+              answers http://127.0.0.1:3001/messages &&
+                answers http://127.0.0.1:3002/auth/login &&
+                # This one asks YouTube, which can fail without it being our fault.
+                answers http://127.0.0.1:3003/ any
+            }
+
+            # Deploy exactly the commit this run was started on.
+            cd "$APP_DIR"
+            git fetch origin main
+            git cat-file -e "$COMMIT^{commit}"
+            mkdir -p "$RELEASE"
+            git archive "$COMMIT" sotm-platform | tar -x -C "$RELEASE"
+            ln -s "$ENV_FILE" "$RELEASE/sotm-platform/api/.env"
+
+            cd "$RELEASE/sotm-platform/api"
             npm ci --include=dev
             npm run build
-            cd "$APP_DIR/sotm-platform/admin"
+            cd "$RELEASE/sotm-platform/admin"
             npm ci --include=dev
             NEXT_PUBLIC_API_URL="$API_URL" npm run build
-            cd "$APP_DIR/sotm-platform/website"
+            cd "$RELEASE/sotm-platform/website"
             npm ci --include=dev
             VITE_API_URL="$API_URL" npm run build
 
-            cd "$APP_DIR/sotm-platform/api"
-            npx prisma migrate deploy
-            cd "$APP_DIR/sotm-platform"
-            pm2 startOrRestart ecosystem.config.js --update-env
-            pm2 save
+            cd "$RELEASE/sotm-platform/api"
+            npx prisma migrate deploy --config prisma7.config.ts
 
-            # Nginx serves website/live, so a failed build never empties the site.
-            cd "$APP_DIR/sotm-platform/website"
-            rm -rf live.new live.old
-            cp -R dist live.new
-            if [ -d live ]; then mv live live.old; fi
-            mv live.new live
-            rm -rf live.old
+            PREVIOUS="$(readlink "$APP_DIR/current" || true)"
+            if go_live "$RELEASE" && healthy; then
+              KEEP_RELEASE=yes
+              pm2 save
+            elif [ -n "$PREVIOUS" ] && [ -d "$PREVIOUS" ]; then
+              # Database changes from the migration stay in place.
+              echo "The new release is not answering. Going back to $PREVIOUS" >&2
+              go_live "$PREVIOUS" || echo "Going back failed. Check the server." >&2
+              exit 1
+            else
+              # First deploy: nothing to go back to, so keep it for inspection.
+              KEEP_RELEASE=yes
+              echo "The new release is not answering. Check 'pm2 logs' on the server." >&2
+              exit 1
+            fi
+
+            # Keep this release and the two before it.
+            cd "$APP_DIR/releases"
+            ls -1 | sort | head -n -3 | xargs -r rm -rf --
