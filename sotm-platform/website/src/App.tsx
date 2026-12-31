@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
+import AudioPlayer from './components/AudioPlayer'
 import RouteSweep from './components/RouteSweep'
 import Home from './pages/Home'
 import About from './pages/About'
@@ -29,24 +30,26 @@ export default function App() {
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
       <RouteSweep />
-      <Header />
-      <main id="main" className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/daily" element={<Daily />} />
-          <Route path="/messages" element={<Messages />} />
-          <Route path="/messages/:id" element={<MessageDetail />} />
-          <Route path="/platforms" element={<Platforms />} />
-          <Route path="/books" element={<Books />} />
-          <Route path="/events" element={<Events />} />
-          <Route path="/partner" element={<Partner />} />
-          <Route path="/give" element={<Give />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      <Footer />
+      <AudioPlayer>
+        <Header />
+        <main id="main" className="flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/daily" element={<Daily />} />
+            <Route path="/messages" element={<Messages />} />
+            <Route path="/messages/:id" element={<MessageDetail />} />
+            <Route path="/platforms" element={<Platforms />} />
+            <Route path="/books" element={<Books />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/partner" element={<Partner />} />
+            <Route path="/give" element={<Give />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+        <Footer />
+      </AudioPlayer>
     </div>
   )
 }
