@@ -57,7 +57,6 @@ export default function Messages() {
   const [picking, setPicking] = useState(false)
 
   const [speakers, setSpeakers] = useState<string[]>(FALLBACK_SPEAKERS)
-  const [counts, setCounts] = useState<Record<string, number>>({})
   const [categories, setCategories] = useState<string[]>([])
 
   const abortRef = useRef<AbortController | null>(null)
@@ -131,7 +130,6 @@ export default function Messages() {
         // Names left with no messages (after a merge, for example) are not offered.
         const active = list.filter((s) => s.name && s.messageCount !== 0)
         if (active.length) setSpeakers(active.map((s) => s.name))
-        setCounts(Object.fromEntries(active.map((s) => [s.name, s.messageCount ?? 0])))
       })
       .catch(() => undefined)
     return () => controller.abort()
@@ -243,12 +241,7 @@ export default function Messages() {
                     className={`flex min-w-0 items-center gap-2 p-2 text-left transition-colors sm:gap-3.5 ${on ? 'look-sun' : 'look-navy'}`}
                   >
                     <img src={photo} alt="" width={56} height={56} className="h-10 w-10 shrink-0 rounded-full bg-sharp object-cover sm:h-14 sm:w-14" />
-                    <span className="min-w-0">
-                      <span className={`block text-[0.9375rem] font-bold leading-tight sm:text-lg ${on ? '' : 'text-sun'}`}>{name}</span>
-                      {counts[name] > 0 && (
-                        <span className="block text-sm font-semibold">{counts[name].toLocaleString('en-GB')} messages</span>
-                      )}
-                    </span>
+                    <span className={`min-w-0 text-[0.9375rem] font-bold leading-tight sm:text-lg ${on ? '' : 'text-sun'}`}>{name}</span>
                   </button>
                 )
               })}
