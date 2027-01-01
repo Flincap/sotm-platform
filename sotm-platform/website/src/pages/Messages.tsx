@@ -7,6 +7,7 @@ import Stage from '../components/Stage'
 import TeachingSeriesList from '../components/TeachingSeriesList'
 import {
   FALLBACK_SPEAKERS,
+  PENDING_YEAR,
   audioUrl,
   fetchCategories,
   fetchMessages,
@@ -18,6 +19,20 @@ import {
 import { clock, unfinished, usePlayer } from '../lib/player'
 
 const ALL = ''
+
+/** The owners of this library. They have their own buttons, apart from the
+    other ministers. */
+const HOSTS = [
+  { name: 'Apostle Segun Obadje', photo: '/images/faces/apostle-segun-obadje.webp' },
+  { name: 'Pastor Funke Obadje', photo: '/images/faces/pastor-funke-obadje.webp' },
+]
+const isHost = (name: string) => HOSTS.some((h) => h.name === name)
+
+/** Categories in the portal that sort the other ministers' messages. */
+const SESSIONS = ['Word Sessions', 'Seminar Sessions']
+
+/** Shown elsewhere on the page, so left out of the row of topics. */
+const NOT_TOPICS = [...SESSIONS, 'Pending Year']
 
 /** Filters live in the address, so Back returns to the same list and a filtered
     list can be shared, e.g. /messages?category=Faith. */
@@ -42,6 +57,7 @@ export default function Messages() {
   const [picking, setPicking] = useState(false)
 
   const [speakers, setSpeakers] = useState<string[]>(FALLBACK_SPEAKERS)
+  const [counts, setCounts] = useState<Record<string, number>>({})
   const [categories, setCategories] = useState<string[]>([])
 
   const abortRef = useRef<AbortController | null>(null)
@@ -112,8 +128,10 @@ export default function Messages() {
       .catch(() => undefined)
     fetchSpeakers(controller.signal)
       .then((list) => {
-        const names = list.map((s) => s.name).filter(Boolean)
-        if (names.length) setSpeakers(names)
+        // Names left with no messages (after a merge, for example) are not offered.
+        const active = list.filter((s) => s.name && s.messageCount !== 0)
+        if (active.length) setSpeakers(active.map((s) => s.name))
+        setCounts(Object.fromEntries(active.map((s) => [s.name, s.messageCount ?? 0])))
       })
       .catch(() => undefined)
     return () => controller.abort()
@@ -134,6 +152,14 @@ export default function Messages() {
       setPicking(false)
     }
   }
+
+  const chooseSession = (name: string) => {
+    setCategory(category === name ? ALL : name)
+    if (isHost(speaker)) setSpeaker(ALL)
+  }
+
+  const others = speakers.filter((s) => !isHost(s))
+  const topics = categories.filter((c) => !NOT_TOPICS.includes(c))
 
   const clearFilters = () => {
     setSearch('')
@@ -168,9 +194,9 @@ export default function Messages() {
 
       <section className="look-page pb-12 lg:pb-16">
         <form role="search" aria-label="Search messages" onSubmit={(e) => e.preventDefault()}>
-          <div className="gutter flex flex-col gap-2 pt-4 lg:flex-row lg:pt-7">
-            <div className="search-box flex h-[3.25rem] items-center bg-white lg:h-12 lg:flex-1">
-              <label htmlFor="msg-search" className="flex h-full items-center pl-4 pr-3 text-navy">
+          <div className="gutter flex gap-2 pt-4 lg:pt-7">
+            <div className="search-box flex h-12 min-w-0 flex-1 items-center bg-white">
+              <label htmlFor="msg-search" className="flex h-full items-center pl-3.5 pr-2.5 text-navy sm:pl-4">
                 <span className="sr-only">Search by title</span>
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                   <circle cx="8.5" cy="8.5" r="6" />
@@ -187,34 +213,79 @@ export default function Messages() {
                 className="h-full w-full min-w-0 appearance-none border-0 bg-transparent pr-4 text-base font-semibold text-navy placeholder:font-medium placeholder:text-navy-mute"
               />
             </div>
-            <div className="flex gap-2">
+            <label htmlFor="msg-year" className="sr-only">
+              Year
+            </label>
+            <select id="msg-year" value={year} onChange={(e) => setYear(e.target.value)} className={`${select} !w-[8.75rem] !flex-none sm:!w-44`}>
+              <option value={ALL}>All years</option>
+              {yearOptions().map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+              <option value={PENDING_YEAR}>Pending Year</option>
+            </select>
+          </div>
+
+          <div className="gutter mt-2 grid gap-2 xl:grid-cols-2">
+            <div role="group" aria-label="Messages by our pastors" className="grid grid-cols-2 gap-2">
+              {HOSTS.map(({ name, photo }) => {
+                const on = speaker === name
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setSpeaker(on ? ALL : name)
+                      if (SESSIONS.includes(category)) setCategory(ALL)
+                    }}
+                    className={`flex min-w-0 items-center gap-2 p-2 text-left transition-colors sm:gap-3.5 ${on ? 'look-sun' : 'look-navy'}`}
+                  >
+                    <img src={photo} alt="" width={56} height={56} className="h-10 w-10 shrink-0 rounded-full bg-sharp object-cover sm:h-14 sm:w-14" />
+                    <span className="min-w-0">
+                      <span className={`block text-[0.9375rem] font-bold leading-tight sm:text-lg ${on ? '' : 'text-sun'}`}>{name}</span>
+                      {counts[name] > 0 && (
+                        <span className="block text-sm font-semibold">{counts[name].toLocaleString('en-GB')} messages</span>
+                      )}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            <div role="group" aria-label="Other ministers" className="flex flex-wrap gap-2 lg:flex-nowrap">
               <label htmlFor="msg-speaker" className="sr-only">
-                Minister
+                Other ministers
               </label>
-              <select id="msg-speaker" value={speaker} onChange={(e) => setSpeaker(e.target.value)} className={select}>
-                <option value={ALL}>All ministers</option>
-                {speaker && !speakers.includes(speaker) && <option value={speaker}>{speaker}</option>}
-                {speakers.map((s) => (
+              <select
+                id="msg-speaker"
+                value={isHost(speaker) ? ALL : speaker}
+                onChange={(e) => setSpeaker(e.target.value)}
+                className={`${select} basis-full lg:!w-auto lg:!flex-1 lg:!basis-0 xl:!h-auto`}
+              >
+                <option value={ALL}>Other ministers</option>
+                {speaker && !isHost(speaker) && !others.includes(speaker) && <option value={speaker}>{speaker}</option>}
+                {others.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
               </select>
-              <label htmlFor="msg-year" className="sr-only">
-                Year
-              </label>
-              <select id="msg-year" value={year} onChange={(e) => setYear(e.target.value)} className={`${select} lg:!w-36`}>
-                <option value={ALL}>All years</option>
-                {yearOptions().map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
+              {SESSIONS.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={category === name}
+                  onClick={() => chooseSession(name)}
+                  className={`min-h-11 flex-1 whitespace-nowrap px-3 font-bold transition-colors ${category === name ? 'look-sun' : 'bg-white text-navy hover:bg-navy hover:text-white'}`}
+                >
+                  {name}
+                </button>
+              ))}
             </div>
           </div>
 
-          {categories.length > 0 && (
+          {topics.length > 0 && (
             <div
               role="group"
               aria-label="Category"
@@ -223,7 +294,7 @@ export default function Messages() {
               <button type="button" aria-pressed={!category} onClick={() => setCategory(ALL)} className={chip(!category)}>
                 Everything
               </button>
-              {categories.map((c) => (
+              {topics.map((c) => (
                 <button
                   key={c}
                   type="button"
