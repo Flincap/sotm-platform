@@ -228,6 +228,8 @@ export function toDisplayImageUrl(rawUrl?: string): string | undefined {
 /* ---------- Formatters ---------- */
 
 export function formatDate(iso: string): string {
+  // The library files messages with no known date under 1 January 2000.
+  if (isPendingYear(iso)) return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -240,6 +242,10 @@ export function formatDuration(minutes?: number): string {
   if (h === 0) return `${m} min`
   return m === 0 ? `${h} hr` : `${h} hr ${m} min`
 }
+
+/** Messages whose year is not known yet are filed under this year. */
+export const PENDING_YEAR = '2000'
+const isPendingYear = (iso: string) => iso.startsWith(PENDING_YEAR)
 
 /** Year options for the filter: first ministry upload year through now. */
 export function yearOptions(from = 2007): string[] {
