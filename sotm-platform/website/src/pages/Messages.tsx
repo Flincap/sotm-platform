@@ -306,13 +306,13 @@ export default function Messages() {
 
           <div className="gutter flex min-h-11 items-center justify-between gap-4 pt-1">
             <p className="text-sm font-semibold text-navy-mute" aria-live="polite">
-              {loading
-                ? 'Loading the library…'
-                : totalMessages !== null
-                  ? `${totalMessages.toLocaleString('en-GB')} ${totalMessages === 1 ? 'message' : 'messages'}`
-                  : ''}
+              {loading && 'Loading the library…'}
+              {/* The number is read out to blind visitors only, not shown. */}
+              {!loading && totalMessages !== null && (
+                <span className="sr-only">{totalMessages === 1 ? '1 message' : `${totalMessages} messages`}</span>
+              )}
               {hasActiveFilters && !loading && (
-                <button type="button" onClick={clearFilters} className="link ml-4 !text-sm text-navy">
+                <button type="button" onClick={clearFilters} className="link !text-sm text-navy">
                   Clear
                 </button>
               )}
