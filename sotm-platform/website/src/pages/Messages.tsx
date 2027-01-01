@@ -6,12 +6,12 @@ import MessageRow from '../components/MessageRow'
 import Stage from '../components/Stage'
 import TeachingSeriesList from '../components/TeachingSeriesList'
 import {
-  FALLBACK_SPEAKERS,
+  DOSSOM,
+  HOST_NAMES,
   PENDING_YEAR,
+  SotmFeed,
   audioUrl,
   fetchCategories,
-  fetchMessages,
-  fetchSpeakers,
   yearOptions,
   type ApiMessage,
   type MessageFilters,
@@ -20,19 +20,16 @@ import { clock, unfinished, usePlayer } from '../lib/player'
 
 const ALL = ''
 
-/** The owners of this library. They have their own buttons, apart from the
-    other ministers. */
-const HOSTS = [
-  { name: 'Apostle Segun Obadje', photo: '/images/faces/apostle-segun-obadje.webp' },
-  { name: 'Pastor Funke Obadje', photo: '/images/faces/pastor-funke-obadje.webp' },
+/** What people can choose from: our two pastors, and DOSSOM. */
+const CHOICES = [
+  { name: HOST_NAMES[0], picture: '/images/faces/apostle-segun-obadje.webp', fit: 'object-cover' },
+  { name: HOST_NAMES[1], picture: '/images/faces/pastor-funke-obadje.webp', fit: 'object-cover' },
+  { name: DOSSOM, label: 'DOSSOM Ministrations', picture: '/images/sotm-mark-white.png', fit: 'object-contain p-1.5' },
 ]
-const isHost = (name: string) => HOSTS.some((h) => h.name === name)
 
-/** Categories in the portal that sort the other ministers' messages. */
-const SESSIONS = ['Word Sessions', 'Seminar Sessions']
-
-/** Shown elsewhere on the page, so left out of the row of topics. */
-const NOT_TOPICS = [...SESSIONS, 'Pending Year']
+/** Library categories that are not topics. Pending Year is in the year list, and
+    the two sessions sort the other ministers on the GLT website. */
+const NOT_TOPICS = ['Pending Year', 'Word Sessions', 'Seminar Sessions']
 
 /** Filters live in the address, so Back returns to the same list and a filtered
     list can be shared, e.g. /messages?category=Faith. */
@@ -43,20 +40,21 @@ export default function Messages() {
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
-  const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState<number | null>(null)
-  const [totalMessages, setTotalMessages] = useState<number | null>(null)
+  const [canLoadMore, setCanLoadMore] = useState(false)
+  const feedRef = useRef<SotmFeed | null>(null)
 
   const [search, setSearch] = useState(() => fromUrl('search'))
   const [year, setYear] = useState(() => fromUrl('year'))
-  const [speaker, setSpeaker] = useState(() => fromUrl('speaker'))
+  const [from, setFrom] = useState(() => {
+    const asked = fromUrl('speaker') || fromUrl('specialMeetingName')
+    return CHOICES.some((c) => c.name === asked) ? asked : ALL
+  })
   const [category, setCategory] = useState(() => fromUrl('category'))
 
   const player = usePlayer()
   const [resume] = useState(unfinished)
   const [picking, setPicking] = useState(false)
 
-  const [speakers, setSpeakers] = useState<string[]>(FALLBACK_SPEAKERS)
   const [categories, setCategories] = useState<string[]>([])
 
   const abortRef = useRef<AbortController | null>(null)
@@ -66,14 +64,15 @@ export default function Messages() {
     () => ({
       search: search.trim() || undefined,
       year: year || undefined,
-      speaker: speaker || undefined,
+      speaker: from && from !== DOSSOM ? from : undefined,
+      specialMeetingName: from === DOSSOM ? DOSSOM : undefined,
       category: category || undefined,
     }),
-    [search, year, speaker, category],
+    [search, year, from, category],
   )
 
   const load = useCallback(
-    async (pageNumber: number, activeFilters: MessageFilters, append: boolean) => {
+    async (activeFilters: MessageFilters, append: boolean) => {
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
@@ -83,11 +82,12 @@ export default function Messages() {
       setError('')
 
       try {
-        const result = await fetchMessages(pageNumber, activeFilters, { field: 'date', order: 'desc' }, controller.signal)
-        setMessages((prev) => (append ? [...prev, ...result.data] : result.data))
-        setTotalPages(result.totalPages)
-        setTotalMessages(result.totalMessages)
-        setPage(result.currentPage)
+        const feed = append && feedRef.current ? feedRef.current : new SotmFeed(activeFilters)
+        const found = await feed.next(20, controller.signal)
+        if (controller.signal.aborted) return
+        feedRef.current = feed
+        setMessages((prev) => (append ? [...prev, ...found] : found))
+        setCanLoadMore(!feed.done)
       } catch (err) {
         if ((err as Error).name === 'AbortError') return
         setError('The message library did not load. Try again, or watch on YouTube below.')
@@ -112,7 +112,7 @@ export default function Messages() {
         })
         const query = params.toString()
         window.history.replaceState(window.history.state, '', query ? `/messages?${query}` : '/messages')
-        void load(1, filters, false)
+        void load(filters, false)
       },
       filters.search ? 450 : 0,
     )
@@ -125,23 +125,15 @@ export default function Messages() {
     fetchCategories(controller.signal)
       .then((list) => setCategories(list.map((c) => c.name).filter(Boolean)))
       .catch(() => undefined)
-    fetchSpeakers(controller.signal)
-      .then((list) => {
-        // Names left with no messages (after a merge, for example) are not offered.
-        const active = list.filter((s) => s.name && s.messageCount !== 0)
-        if (active.length) setSpeakers(active.map((s) => s.name))
-      })
-      .catch(() => undefined)
     return () => controller.abort()
   }, [])
 
   /** Plays a surprise message from whatever is being shown. */
   const pickOne = async () => {
-    if (!totalPages) return
+    if (!feedRef.current) return
     setPicking(true)
     try {
-      const { data } = await fetchMessages(1 + Math.floor(Math.random() * totalPages), filters)
-      const choices = data.filter((m) => audioUrl(m.downloadUrl) && m.id !== player.message?.id)
+      const choices = (await feedRef.current.randomPage()).filter((m) => audioUrl(m.downloadUrl) && m.id !== player.message?.id)
       const choice = choices[Math.floor(Math.random() * choices.length)]
       if (choice) player.toggle(choice)
     } catch {
@@ -151,23 +143,16 @@ export default function Messages() {
     }
   }
 
-  const chooseSession = (name: string) => {
-    setCategory(category === name ? ALL : name)
-    if (isHost(speaker)) setSpeaker(ALL)
-  }
-
-  const others = speakers.filter((s) => !isHost(s))
   const topics = categories.filter((c) => !NOT_TOPICS.includes(c))
 
   const clearFilters = () => {
     setSearch('')
     setYear(ALL)
-    setSpeaker(ALL)
+    setFrom(ALL)
     setCategory(ALL)
   }
 
-  const hasActiveFilters = Boolean(search.trim() || year || speaker || category)
-  const canLoadMore = totalPages !== null && page < totalPages
+  const hasActiveFilters = Boolean(search.trim() || year || from || category)
 
   const chip = (active: boolean) =>
     `shrink-0 whitespace-nowrap py-2.5 font-bold transition-colors ${
@@ -225,57 +210,22 @@ export default function Messages() {
             </select>
           </div>
 
-          <div className="gutter mt-2 grid gap-2 xl:grid-cols-2">
-            <div role="group" aria-label="Messages by our pastors" className="grid grid-cols-2 gap-2">
-              {HOSTS.map(({ name, photo }) => {
-                const on = speaker === name
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => {
-                      setSpeaker(on ? ALL : name)
-                      if (SESSIONS.includes(category)) setCategory(ALL)
-                    }}
-                    className={`flex min-w-0 items-center gap-2 p-2 text-left transition-colors sm:gap-3.5 ${on ? 'look-sun' : 'look-navy'}`}
-                  >
-                    <img src={photo} alt="" width={56} height={56} className="h-10 w-10 shrink-0 rounded-full bg-sharp object-cover sm:h-14 sm:w-14" />
-                    <span className={`min-w-0 text-[0.9375rem] font-bold leading-tight sm:text-lg ${on ? '' : 'text-sun'}`}>{name}</span>
-                  </button>
-                )
-              })}
-            </div>
-            <div role="group" aria-label="Other ministers" className="flex flex-wrap gap-2 lg:flex-nowrap">
-              <label htmlFor="msg-speaker" className="sr-only">
-                Other ministers
-              </label>
-              <select
-                id="msg-speaker"
-                value={isHost(speaker) ? ALL : speaker}
-                onChange={(e) => setSpeaker(e.target.value)}
-                className={`${select} basis-full lg:!w-auto lg:!flex-1 lg:!basis-0 xl:!h-auto`}
-              >
-                <option value={ALL}>Other ministers</option>
-                {speaker && !isHost(speaker) && !others.includes(speaker) && <option value={speaker}>{speaker}</option>}
-                {others.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-              {SESSIONS.map((name) => (
+          <div role="group" aria-label="Whose messages" className="gutter mt-2 grid grid-cols-2 gap-2 lg:grid-cols-3">
+            {CHOICES.map(({ name, label, picture, fit }) => {
+              const on = from === name
+              return (
                 <button
                   key={name}
                   type="button"
-                  aria-pressed={category === name}
-                  onClick={() => chooseSession(name)}
-                  className={`min-h-11 flex-1 whitespace-nowrap px-3 font-bold transition-colors ${category === name ? 'look-sun' : 'bg-white text-navy hover:bg-navy hover:text-white'}`}
+                  aria-pressed={on}
+                  onClick={() => setFrom(on ? ALL : name)}
+                  className={`flex min-w-0 items-center gap-2 p-2 text-left transition-colors last:col-span-2 sm:gap-3.5 lg:last:col-span-1 ${on ? 'look-sun' : 'look-navy'}`}
                 >
-                  {name}
+                  <img src={picture} alt="" width={56} height={56} className={`h-10 w-10 shrink-0 rounded-full bg-sharp sm:h-14 sm:w-14 ${fit}`} />
+                  <span className={`min-w-0 text-[0.9375rem] font-bold leading-tight sm:text-lg ${on ? '' : 'text-sun'}`}>{label ?? name}</span>
                 </button>
-              ))}
-            </div>
+              )
+            })}
           </div>
 
           {topics.length > 0 && (
@@ -307,9 +257,8 @@ export default function Messages() {
           <div className="gutter flex min-h-11 items-center justify-between gap-4 pt-1">
             <p className="text-sm font-semibold text-navy-mute" aria-live="polite">
               {loading && 'Loading the library…'}
-              {/* The number is read out to blind visitors only, not shown. */}
-              {!loading && totalMessages !== null && (
-                <span className="sr-only">{totalMessages === 1 ? '1 message' : `${totalMessages} messages`}</span>
+              {!loading && !error && (
+                <span className="sr-only">{messages.length === 0 ? 'No messages' : `Showing ${messages.length} messages`}</span>
               )}
               {hasActiveFilters && !loading && (
                 <button type="button" onClick={clearFilters} className="link !text-sm text-navy">
@@ -320,7 +269,7 @@ export default function Messages() {
             <button
               type="button"
               onClick={() => void pickOne()}
-              disabled={loading || picking || !totalMessages}
+              disabled={loading || picking || messages.length === 0}
               className="flex min-h-11 shrink-0 items-center gap-2 font-bold underline decoration-sun decoration-[3px] underline-offset-[6px] disabled:opacity-50"
             >
               <svg
@@ -363,7 +312,7 @@ export default function Messages() {
         {error && !loading && (
           <div className="gutter py-10">
             <p className="h-mid max-w-3xl">{error}</p>
-            <button type="button" className="btn-navy mt-8" onClick={() => void load(1, filters, false)}>
+            <button type="button" className="btn-navy mt-8" onClick={() => void load(filters, false)}>
               Try again
             </button>
           </div>
@@ -404,7 +353,7 @@ export default function Messages() {
                   type="button"
                   className="btn-navy w-full sm:w-auto"
                   disabled={loadingMore}
-                  onClick={() => void load(page + 1, filters, true)}
+                  onClick={() => void load(filters, true)}
                 >
                   {loadingMore ? 'Loading…' : 'Load more messages'}
                 </button>
